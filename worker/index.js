@@ -1,4 +1,5 @@
 import { cleanDocument, emptyDocument, mergeDocuments, normalizeUsername } from '../progress-model.js';
+import { PrivateRequestError, privateRequest } from "./private-profiles.js";
 
 const MAX_BYTES = 256 * 1024;
 export default {
@@ -9,11 +10,18 @@ export default {
     if (origin && !allowed.includes(origin)) return Response.json({ error: 'Origin not allowed' }, { status: 403, headers });
     if (origin) headers['Access-Control-Allow-Origin'] = origin;
     const reply = (body, status = 200) => Response.json(body, { status, headers });
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' } });
     const url = new URL(request.url);
     if (url.pathname === '/health' && request.method === 'GET') {
       try { await env.DB.prepare('SELECT 1 FROM profiles LIMIT 1').first(); return reply({ ok: true }); }
       catch { return reply({ error: 'Storage unavailable' }, 503); }
+    }
+    if (url.pathname.startsWith("/api/v3/")) {
+      try { return reply(await privateRequest(request, url.pathname, env.DB)); }
+      catch (error) {
+        return error instanceof PrivateRequestError ? reply({ error: error.message }, error.status) :
+          reply({ error: "Storage unavailable; keep local progress and retry" }, 503);
+      }
     }
     const match = /^\/api\/progress\/([^/]+)$/.exec(url.pathname);
     if (!match) return reply({ error: 'Not found' }, 404);

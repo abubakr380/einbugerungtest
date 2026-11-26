@@ -1,4 +1,6 @@
-const CACHE_NAME = "eintest-berlin-v9";
+importScripts("./catalogue-assets.js");
+
+const CACHE_NAME = "eintest-berlin-v12";
 const LEGACY_AUTO_ACTIVATE = new Set([
   "eintest-berlin-v2",
   "eintest-berlin-v3",
@@ -8,29 +10,27 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./style.css",
+  "./support.html",
+  "./privacy.html",
+  "./ATTRIBUTION.txt",
   "./app.js",
+  "./quiz-model.js",
+  "./learning-progress.js",
+  "./learning-store.js",
+  "./study-model.js",
+  "./platform.js",
+  "./profile-ui.js",
   "./progress-model.js",
   "./progress-store.js",
   "./sync-config.js",
   "./scripts/migrate-localstorage.js",
   "./questions.js",
+  "./catalogue-assets.js",
   "./manifest.json",
   "./assets/app-icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
-  "./assets/questions/26.png",
-  "./assets/questions/29.png",
-  "./assets/questions/35.png",
-  "./assets/questions/56.png",
-  "./assets/questions/62.png",
-  "./assets/questions/99.png",
-  "./assets/questions/148.png",
-  "./assets/questions/160.png",
-  "./assets/questions/212.png",
-  "./assets/questions/279.png",
-  "./assets/questions/287.png",
-  "./assets/questions/be_1.jpeg",
-  "./assets/questions/be_10.jpeg"
+  ...self.EINTEST_QUESTION_IMAGES
 ];
 
 self.addEventListener("install", (event) => {

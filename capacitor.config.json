@@ -1,0 +1,12 @@
+{
+  "appId": "io.github.abubakr380.eintest",
+  "appName": "EinTest",
+  "webDir": "dist/mobile",
+  "server": {
+    "hostname": "localhost",
+    "iosScheme": "capacitor",
+    "androidScheme": "https"
+  },
+  "android": { "allowMixedContent": false },
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_eintest" } }
+}

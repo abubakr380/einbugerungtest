@@ -4,17 +4,36 @@
   "type": "module",
   "scripts": {
     "serve": "python3 -m http.server 4173",
-    "check": "node --check app.js && node --check questions.js && node --check sw.js && node --check worker/index.js && node scripts/verify.mjs && node --test tests/*.test.mjs",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "mobile:sync": "cap sync --deployment",
+    "build:questions": "node scripts/build-questions.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:api": "node tests/api-integration.mjs && node tests/private-api.mjs",
+    "check": "node --check app.js && node --check sw.js && node --check worker/index.js && node scripts/build-questions.mjs --check && node scripts/verify.mjs && node --test tests/*.test.mjs",
     "dev:api": "wrangler dev --port 8787",
     "db:local": "wrangler d1 migrations apply eintest-progress --local",
     "db:remote": "wrangler d1 migrations apply eintest-progress --remote",
     "deploy:api": "wrangler deploy",
-    "translations": "node scripts/apply-translations.mjs"
+    "translations": "npm run build:questions"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "esbuild": "0.28.1",
+    "playwright-core": "1.65.1",
     "wrangler": "4.131.1"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "8.0.1",
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/ios": "8.6.3",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/share": "8.0.3"
   }
 }

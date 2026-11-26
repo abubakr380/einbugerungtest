@@ -1,7 +1,7 @@
 {
-  "name": "Einbürgerungstest Berlin",
-  "short_name": "EinTest Berlin",
-  "description": "310 Fragen für die Vorbereitung auf den Einbürgerungstest in Berlin.",
+  "name": "EinTest – Einbürgerungstest",
+  "short_name": "EinTest",
+  "description": "Einbürgerungstest mit Probeprüfung und Lernplan für alle 16 Bundesländer.",
   "lang": "de-DE",
   "id": "./",
   "start_url": "./",

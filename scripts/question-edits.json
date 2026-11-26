@@ -1,0 +1,264 @@
+{
+  "26": {
+    "context": "In der Karte liegt die britische Zone im Nordwesten und die sowjetische im Osten. Die USA besetzten den größeren südlichen Bereich. Die französische Zone lag im Südwesten.",
+    "en": {
+      "context": "In the map, the British zone is in the north-west and the Soviet zone in the east. The United States controlled the larger southern area. The French zone lay in the south-west."
+    }
+  },
+  "42": {
+    "context": "Der 3. Oktober erinnert an den Beitritt der DDR zur Bundesrepublik im Jahr 1990. Seitdem ist der 3. Oktober der gesamtdeutsche Nationalfeiertag.",
+    "en": {
+      "context": "On 3 October 1990, the GDR joined the Federal Republic. The date has been the national holiday of reunified Germany since then."
+    }
+  },
+  "47": {
+    "context": "Stasi steht für das Ministerium für Staatssicherheit. Dieser Geheimdienst der DDR bespitzelte die Bevölkerung mithilfe eines Netzes offizieller und inoffizieller Mitarbeiter.",
+    "en": {
+      "context": "Stasi was the name for the GDR’s Ministry of State Security. It used a network of staff and informants to spy on the population."
+    }
+  },
+  "56": {
+    "context": "Das Wappen der DDR zeigte einen Hammer für die Arbeiterschaft und einen Zirkel für die technische und wissenschaftliche Arbeit. Der Ährenkranz stand für die Landwirtschaft.",
+    "en": {
+      "context": "The GDR coat of arms showed a hammer for workers and a compass for technical and scientific work. The wreath of grain stood for agriculture."
+    }
+  },
+  "65": {
+    "context": "Am 3. Oktober 1990 traten die Länder der DDR der Bundesrepublik bei. Seit dieser Wiedervereinigung umfasst Deutschland das Gebiet beider früherer deutscher Staaten.",
+    "en": {
+      "context": "On 3 October 1990, the states of the GDR joined the Federal Republic. Reunified Germany covers the territory of both former German states."
+    }
+  },
+  "66": {
+    "en": {
+      "b": "to the victims of National Socialism (the anniversary of the liberation of Auschwitz)"
+    }
+  },
+  "71": {
+    "context": "Eltern entscheiden zunächst über die religiöse Erziehung ihres Kindes. Mit 14 Jahren wird das Kind religionsmündig und kann selbst entscheiden, ob es am Religionsunterricht teilnimmt.",
+    "en": {
+      "context": "Parents initially decide on their child’s religious education. At 14, children can decide for themselves whether to attend religious education."
+    }
+  },
+  "72": {
+    "context": "Im Rechtsstaat sind auch Behörden und Regierung an Recht und Gesetz gebunden. Gerichte können staatliche Entscheidungen überprüfen.",
+    "en": {
+      "context": "Under the rule of law, public authorities and the government are bound by law. Courts can review public decisions."
+    }
+  },
+  "87": {
+    "context": "Eine Partei, die eine Diktatur errichten will, richtet sich gegen die freiheitliche demokratische Grundordnung. Über die Verfassungswidrigkeit einer Partei entscheidet das Bundesverfassungsgericht.",
+    "en": {
+      "context": "A party that seeks to establish a dictatorship opposes the free democratic basic order. The Federal Constitutional Court decides whether a party is unconstitutional."
+    }
+  },
+  "90": {
+    "context": "Die Absage beruht allein darauf, dass die Bewerberin Mutter ist. Das unterscheidet sie von Gründen, die sich auf die Eignung für die Stelle beziehen, etwa fehlende Berufserfahrung.",
+    "en": {
+      "context": "The applicant is rejected solely because she is a mother. That differs from a reason connected to suitability for the job, such as a lack of relevant experience."
+    }
+  },
+  "99": {
+    "context": "Der Bundesadler ist ein schwarzer Adler mit roten Krallen und rotem Schnabel auf goldenem Grund. Hammer und Zirkel gehörten dagegen zum Wappen der DDR.",
+    "en": {
+      "context": "Germany’s federal eagle is black with red claws and a red beak on a gold background. The hammer and compass were symbols on the GDR’s coat of arms."
+    }
+  },
+  "137": {
+    "context": "Parteien bilden eine Koalition, wenn sie sich auf eine gemeinsame Regierung einigen. Eine Fraktion ist dagegen eine Gruppe von Abgeordneten im Parlament.",
+    "en": {
+      "context": "Parties form a coalition when they agree to govern together. A parliamentary group is a group of elected members within parliament."
+    }
+  },
+  "148": {
+    "context": "Das Foto zeigt das Reichstagsgebäude mit seiner gläsernen Kuppel. In diesem Gebäude tagt der Deutsche Bundestag.",
+    "en": {
+      "context": "The photograph shows the Reichstag building with its glass dome. The Bundestag meets in this building."
+    }
+  },
+  "152": {
+    "context": "Der Bundestag beschließt Bundesgesetze. Über den Bundesrat wirken die Landesregierungen daran mit. Beide gehören deshalb zur gesetzgebenden Gewalt.",
+    "en": {
+      "context": "The Bundestag passes federal laws. State governments participate in federal lawmaking through the Bundesrat. Both are part of the legislative branch."
+    }
+  },
+  "178": {
+    "context": "Oppositionsabgeordnete prüfen das Handeln der Regierung, etwa durch parlamentarische Anfragen. Sie können auch eigene Anträge und politische Alternativen vorlegen.",
+    "en": {
+      "c": "scrutinises the government.",
+      "context": "Opposition members scrutinise the government, for example by asking parliamentary questions. They can also put forward motions and propose alternatives."
+    }
+  },
+  "196": {
+    "context": "Wahlberechtigte dürfen ihre Stimme abgeben oder der Wahl fernbleiben. Deutschland kennt bei diesen Wahlen keine Wahlpflicht.",
+    "en": {
+      "context": "Eligible voters can cast a ballot or choose to stay away. Voting in these elections is voluntary in Germany."
+    }
+  },
+  "198": {
+    "context": "Aktiv bedeutet, eine Stimme abgeben zu dürfen. Passives Wahlrecht bedeutet, selbst als Kandidatin oder Kandidat gewählt werden zu können.",
+    "en": {
+      "context": "Active suffrage means the right to cast a vote. Passive suffrage means the right to stand for election."
+    }
+  },
+  "210": {
+    "context": "Abgeordnete vertreten die Bürgerinnen und Bürger im Parlament. Sie debattieren, stimmen über Gesetze ab und kontrollieren die Regierung.",
+    "en": {
+      "question": "What is the German term for people elected by citizens to represent them in parliament?",
+      "a": "Botschafter (ambassadors).",
+      "b": "Ministerpräsidenten (heads of state government).",
+      "c": "Abgeordnete (elected representatives).",
+      "d": "Kanzler (chancellors).",
+      "context": "Abgeordnete represent citizens in parliament. Their work includes debating legislation, voting on it, and scrutinising the government."
+    }
+  },
+  "211": {
+    "context": "Die Wahlberechtigten wählen die Mitglieder des Bundestages. Der Bundestag wählt anschließend die Bundeskanzlerin oder den Bundeskanzler.",
+    "en": {
+      "context": "Eligible voters elect the members of the Bundestag. The Bundestag then elects the Federal Chancellor."
+    }
+  },
+  "212": {
+    "context": "Bei einer Bundestagswahl gibt es eine Erststimme und eine Zweitstimme. Auf Bild 1 ist in jeder Spalte nur eine Auswahl angekreuzt. Auf den anderen Stimmzetteln gibt es mehrere Kreuze in derselben Spalte.",
+    "en": {
+      "context": "In a Bundestag election, voters have a first vote and a second vote. Ballot 1 has one selection in each column. Each other example shows multiple marks in the same column."
+    }
+  },
+  "227": {
+    "context": "Mutterschutz bezeichnet den besonderen gesetzlichen Schutz in der Schwangerschaft und nach der Geburt. Dazu gehören Schutzfristen rund um die Entbindung und Vorgaben zum Schutz am Arbeitsplatz.",
+    "en": {
+      "context": "Mutterschutz is the legal protection during pregnancy and after childbirth. It includes protected periods around the birth and safeguards in the workplace."
+    }
+  },
+  "258": {
+    "context": "Das Trennungsjahr bezeichnet die Zeit, in der die Ehegatten vor der Scheidung getrennt leben. Entscheidend ist die Trennung im Alltag. Getrenntes Leben ist auch in derselben Wohnung möglich.",
+    "en": {
+      "context": "The separation year is the period spouses live apart before divorce. What matters is that they lead separate lives. This can happen even while they share an address."
+    }
+  },
+  "260": {
+    "context": "Ein Abendgymnasium bietet Erwachsenen einen Schulweg zum Abitur, oft neben einem Beruf. Das Abitur eröffnet ihnen den Zugang zum Hochschulstudium.",
+    "en": {
+      "context": "An Abendgymnasium lets adults work towards the Abitur, often alongside a job. The qualification opens a route to university study."
+    }
+  },
+  "279": {
+    "context": "Die Flagge der Europäischen Union zeigt zwölf goldene Sterne im Kreis auf blauem Grund. Die Zahl der Sterne ändert sich bei einem Beitritt oder Austritt nicht.",
+    "en": {
+      "context": "The European Union flag shows twelve gold stars in a circle on a blue background. The number of stars stays the same when a country joins or leaves."
+    }
+  },
+  "288": {
+    "context": "Die Europäische Union hat 27 Mitgliedstaaten. Nach dem Austritt des Vereinigten Königreichs am 31. Januar 2020 sank die Zahl von 28 auf 27.",
+    "en": {
+      "context": "The European Union has 27 member states. The United Kingdom’s departure on 31 January 2020 reduced the number from 28 to 27."
+    }
+  },
+  "BE-1": {
+    "context": "Der Berliner Bär steht schwarz aufrecht auf einem weißen Schild und hat eine rote Zunge und rote Krallen. Über dem Schild sitzt eine goldene Krone.",
+    "en": {
+      "context": "Berlin’s coat of arms shows an upright black bear with a red tongue and claws on a white shield. A gold crown sits above the shield."
+    }
+  },
+  "BE-10": {
+    "context": "Berlin liegt im Nordosten Deutschlands und ist vollständig von Brandenburg umgeben. Auf dieser Karte markiert die 4 die kleine Stadtfläche.",
+    "en": {
+      "context": "Berlin lies in north-eastern Germany and is entirely surrounded by Brandenburg. On this map, number 4 identifies the small city area."
+    }
+  },
+  "MV-8": {
+    "en": {
+      "d": "First Minister"
+    }
+  },
+  "BW-1": {
+    "context": "Die gesuchte Abbildung zeigt drei schwarze Löwen auf goldenem Grund.",
+    "en": {
+      "context": "Look for three black lions on a gold field."
+    }
+  },
+  "BY-1": {
+    "context": "Die gesuchte Abbildung zeigt die schräg angeordneten weiß-blauen Rauten.",
+    "en": {
+      "context": "Look for the diagonal blue and white diamonds."
+    }
+  },
+  "BB-1": {
+    "context": "Die gesuchte Abbildung zeigt einen roten Adler auf weißem Grund.",
+    "en": {
+      "context": "Look for a red eagle on a white field."
+    }
+  },
+  "HB-1": {
+    "context": "Die gesuchte Abbildung zeigt einen silbernen Schlüssel auf rotem Grund.",
+    "en": {
+      "context": "Look for a silver key on a red field."
+    }
+  },
+  "HH-1": {
+    "context": "Die gesuchte Abbildung zeigt eine weiße Burg mit drei Türmen auf rotem Grund.",
+    "en": {
+      "context": "Look for a white castle with three towers on a red field."
+    }
+  },
+  "HE-1": {
+    "context": "Die gesuchte Abbildung zeigt einen rot-weiß gestreiften Löwen auf blauem Grund unter einer Krone.",
+    "en": {
+      "context": "Look for a red-and-white striped lion on blue, below a crown."
+    }
+  },
+  "MV-1": {
+    "context": "Die gesuchte Abbildung zeigt einen schwarzen Stierkopf neben einem roten Greif.",
+    "en": {
+      "context": "Look for a black bull’s head next to a red griffin."
+    }
+  },
+  "NI-1": {
+    "context": "Die gesuchte Abbildung zeigt ein weißes springendes Pferd auf rotem Grund.",
+    "en": {
+      "context": "Look for a white leaping horse on a red field."
+    }
+  },
+  "NW-1": {
+    "context": "Die gesuchte Abbildung zeigt eine weiße Wellenlinie, ein Pferd und eine Rose.",
+    "en": {
+      "context": "Look for a white wavy line, a horse and a rose."
+    }
+  },
+  "RP-1": {
+    "context": "Die gesuchte Abbildung zeigt ein rotes Kreuz, ein silbernes Rad und einen goldenen Löwen.",
+    "en": {
+      "context": "Look for a red cross, a silver wheel and a gold lion."
+    }
+  },
+  "SL-1": {
+    "context": "Die gesuchte Abbildung zeigt einen geviertelten Schild mit zwei Löwen, einem Kreuz und einem schrägen Balken.",
+    "en": {
+      "context": "Look for a shield in four quarters with two lions, a cross and a diagonal band."
+    }
+  },
+  "SN-1": {
+    "context": "Die gesuchte Abbildung zeigt schwarz-gelbe Querstreifen mit einem grünen schrägen Kranz.",
+    "en": {
+      "context": "Look for black and gold horizontal bars with a green diagonal wreath."
+    }
+  },
+  "ST-1": {
+    "context": "Die gesuchte Abbildung zeigt einen schwarzen Bären auf einer roten Mauer unter schwarz-gelben Streifen und einem grünen Kranz.",
+    "en": {
+      "context": "Look for a black bear on a red wall below black and gold bars and a green wreath."
+    }
+  },
+  "SH-1": {
+    "context": "Die gesuchte Abbildung zeigt zwei blaue Löwen neben einem weißen Nesselblatt.",
+    "en": {
+      "context": "Look for two blue lions next to a white nettle leaf."
+    }
+  },
+  "TH-1": {
+    "context": "Die gesuchte Abbildung zeigt einen rot-weiß gestreiften Löwen, der auf blauem Grund von weißen Sternen umgeben ist.",
+    "en": {
+      "context": "Look for a red-and-white striped lion surrounded by white stars on a blue field."
+    }
+  }
+}
