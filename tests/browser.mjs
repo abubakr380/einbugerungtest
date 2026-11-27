@@ -84,22 +84,26 @@ try {
   await page.locator("#back-home").click();
 
   if (QUESTIONS.length === 460) {
+    await page.locator("#open-state").click();
     await page.locator("#state-select").selectOption("BY");
     await page.waitForFunction(() => document.getElementById("brand-state").textContent === "Bayern");
+    await page.getByRole("button", { name: "Heute", exact: true }).click();
     await page.getByRole("button", { name: /Probeprüfung/ }).click();
     assert.equal((await draft()).ids.filter(id => id.startsWith("BY-")).length, 3);
     await page.locator("#exit-quiz").click();
     await page.locator("#dialog-confirm").click();
+    await page.locator("#open-state").click();
     await page.locator("#state-select").selectOption("BE");
     await page.waitForFunction(() => document.getElementById("brand-state").textContent === "Berlin");
   }
-  await page.getByRole("button", { name: "Statistik", exact: true }).click();
+  await page.getByRole("button", { name: "Fortschritt", exact: true }).click();
+  await page.locator("#open-profile").click();
   const [backup] = await Promise.all([page.waitForEvent("download"), page.locator("#export-progress").click()]);
   const backupPath = await backup.path();
   const fresh = await browser.newContext(mobile);
   const restore = await fresh.newPage();
   restore.on("pageerror", error => errors.push(error.message));
-  await restore.goto(`${base}/#stats`);
+  await restore.goto(`${base}/#settings`);
   await restore.locator("#restore-progress").waitFor();
   for (let count = 0; count < 2; count++) {
     await restore.locator("#restore-file").setInputFiles(backupPath);
@@ -108,9 +112,54 @@ try {
   }
   await fresh.close();
 
+  await page.locator("#language-select").selectOption("en");
+  assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  assert.equal(await page.locator("#settings-title").innerText(), "Settings");
+  assert.equal(await page.getByLabel("Questions per day").inputValue(), "15");
+  await page.locator("#restore-file").setInputFiles({
+    name: "invalid.json", mimeType: "application/json", buffer: Buffer.from("invalid")
+  });
+  await page.getByText("The file doesn't contain a valid JSON backup.", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor();
+  assert.equal(await page.locator("#language-select").inputValue(), "en");
+  await page.getByRole("link", { name: "EinTest help" }).click();
+  await page.getByRole("heading", { name: "Practice and mock exams" }).waitFor();
+  await page.getByRole("link", { name: "Privacy and data deletion" }).click();
+  await page.getByRole("heading", { name: "Privacy and data deletion" }).waitFor();
+  await page.getByRole("link", { name: "Open Settings in the web app" }).click();
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Switch to German" }).click();
+  await page.getByRole("heading", { name: "Einstellungen", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Auf Englisch umstellen" }).click();
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.getByRole("button", { name: /Mock exam/ }).click();
+  assert.equal(await page.locator("#quiz-mode-badge").innerText(), "Mock exam");
+  assert.equal(await page.locator("#quiz-question").getAttribute("lang"), "de");
+  assert.equal(await page.locator("#translation-toggle").isVisible(), false);
+  assert.equal(await page.locator(".option-translation").count(), 0);
+  await page.getByRole("button", { name: "Submit exam", exact: true }).click();
+  assert.equal(await page.locator("#dialog-title").innerText(), "Submit exam?");
+  await page.locator("#dialog-cancel").click();
+  await page.locator("#exit-quiz").click();
+  await page.locator("#dialog-confirm").click();
+  await page.getByRole("button", { name: "Questions", exact: true }).click();
+  await page.locator("#catalogue-query").fill("world war");
+  await page.locator('[data-question="1"]').click();
+  assert.equal(await page.locator("#quiz-question").innerText(), QUESTIONS[0].question);
+  await page.getByRole("button", { name: "Hide English" }).waitFor();
+  await page.locator("#question-translation").waitFor();
+  await page.locator(`[data-option="${QUESTIONS[0].solution}"]`).click();
+  assert.equal(await page.locator("#feedback-title").innerText(), "Correct answer");
+  await page.locator("#next-question").click();
+  assert.equal(await page.locator("#result-score").innerText(), "1 of 1");
+  await page.locator("#back-home").click();
+
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 10000 });
   await context.setOffline(true);
   await page.goto(`${base}/#catalogue`);
+  await page.getByRole("heading", { name: "Question bank" }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("lang"), "en");
   await page.locator("#catalogue-status").selectOption("bookmarked");
   await page.locator('[data-question="1"]').waitFor();
   await page.evaluate(async images => Promise.all(images.map(async source => {
@@ -120,13 +169,13 @@ try {
     if (!image.naturalWidth) throw new Error(`Invalid offline image ${source}`);
   })), QUESTIONS.map(question => question.image).filter(Boolean));
   assert.deepEqual(errors, []);
-  console.log("Browser flows passed: legacy migration, German-only mock, flag, revision, reload, duplicate-submit recovery, timeout, practice, search, backup restore, and offline bookmarks.");
+  console.log("Browser flows passed: legacy migration, German exam questions, flagging, duplicate-submit recovery, timeout, practice, bilingual UI, backup restore, and offline bookmarks.");
   if (process.env.EINTEST_TEST_PRIVATE === "1") {
     const first = await browser.newPage(mobile);
     const second = await browser.newPage(mobile);
     first.on("pageerror", error => errors.push(error.message));
     second.on("pageerror", error => errors.push(error.message));
-    await first.goto(`${base}/#stats`);
+    await first.goto(`${base}/#settings`);
     await first.getByText("Privates Cloud-Profil erstellen", { exact: true }).click();
     await first.locator("#username").fill("Browser fixture");
     await first.getByRole("button", { name: "Cloud-Profil erstellen" }).click();
@@ -137,7 +186,7 @@ try {
     const pair = await first.locator("#pairing-code").inputValue();
     assert.equal(pair.length, 24);
     await first.getByRole("button", { name: "Schließen", exact: true }).click();
-    await second.goto(`${base}/#stats`);
+    await second.goto(`${base}/#settings`);
     await second.getByText("Mit einem Profil verbinden", { exact: true }).click();
     await second.locator("#pairing-input").fill(pair);
     await second.getByRole("button", { name: "Gerät verbinden", exact: true }).click();

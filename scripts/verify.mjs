@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { QUESTIONS } from "../questions.js";
 import { questionState, selectExam, STATES, studyPool, validQuestionId } from "../quiz-model.js";
+import { t } from "../i18n.js";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
@@ -9,6 +10,13 @@ const catalogueAssets = readFileSync(new URL("../catalogue-assets.js", import.me
 const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
 const root = new URL("../", import.meta.url);
 const failures = [];
+
+for (const name of ["index.html", "support.html", "privacy.html"]) {
+  const markup = readFileSync(new URL(name, root), "utf8");
+  const keys = [...markup.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g)].map(([, key]) => key);
+  const missing = keys.filter(key => t(key) === key);
+  if (missing.length) failures.push(`Missing translations in ${name}: ${missing.join(", ")}`);
+}
 
 const ids = [...html.matchAll(/id="([^"]+)"/g)].map((match) => match[1]);
 const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);

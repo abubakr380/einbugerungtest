@@ -7,7 +7,7 @@ import { DEFAULT_STATE, studyPool } from "../quiz-model.js";
 const out = new URL("../dist/mobile/", import.meta.url);
 const from = name => new URL(`../${name}`, import.meta.url);
 const files = [
-  "style.css", "app.js", "quiz-model.js", "study-model.js",
+  "style.css", "app.js", "i18n.js", "quiz-model.js", "study-model.js",
   "learning-progress.js", "learning-store.js", "progress-model.js", "profile-ui.js",
   "platform.js", "support.html", "privacy.html", "ATTRIBUTION.txt", "scripts/migrate-localstorage.js"
 ];

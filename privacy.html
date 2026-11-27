@@ -1,16 +1,33 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Datenschutz und Löschung · EinTest</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="support-page">
-  <a href="./">Zurück zu EinTest</a>
-  <h1>Datenschutz und Löschung</h1>
-  <h2>Lokales Üben</h2>
-  <p>EinTest speichert Lernstand, Ergebnisse, Lesezeichen und Einstellungen im Browser oder auf dem Gerät. Die App verwendet keine Werbung, Analyse-SDKs oder Tracking-Cookies. Beim Aufruf der Web-App wird die Seite von GitHub Pages bereitgestellt.</p>
-  <h2>Optionales Cloud-Profil</h2>
-  <p>Wenn du ein Cloud-Profil erstellst, übermittelt EinTest deinen Lernstand und die von dir gewählten Einstellungen an den Synchronisierungsdienst bei Cloudflare. Gespeichert werden auch dein optionaler Anzeigename, zufällige Gerätekennungen und Prüfsummen der Zugangscodes. EinTest fragt weder eine E-Mail-Adresse noch deinen vollständigen Namen ab. Der private Wiederherstellungscode wird bei der Erstellung einmal angezeigt. Bewahre ihn sicher auf.</p>
-  <h2>Cloud-Profil im Browser löschen</h2>
-  <p>Öffne das <a href="./#stats">Lernprofil in der Web-App</a>. Verbinde den Browser bei Bedarf mit deinem Wiederherstellungscode. Wähle im Lernprofil „Cloud-Profil löschen“ und bestätige. Dadurch werden der synchronisierte Lernstand und die Verbindungen aus dem aktiven Cloud-Speicher entfernt. Offline-Kopien auf anderen Geräten und exportierte Dateien verwaltest du auf diesen Geräten selbst.</p>
-  <p>Für lokale Lerndaten gibt es unter „Statistik“ die Funktion „Fortschritt zurücksetzen“. Browser- oder App-Daten kannst du zusätzlich in den Systemeinstellungen entfernen.</p>
-  <p><a href="support.html">Hilfe und Kontakt</a></p>
-</main></body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title data-i18n="privacy.title">Datenschutz und Löschung</title>
+  <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="support-page">
+    <div class="support-topline">
+      <a href="./" data-i18n="support.back">Zurück zu EinTest</a>
+      <button class="language-switch" type="button" data-language-switch aria-label="Auf Englisch umstellen"><span lang="en">English</span></button>
+    </div>
+    <h1 data-i18n="privacy.title">Datenschutz und Löschung</h1>
+    <h2 data-i18n="privacy.local">Lokales Üben</h2>
+    <p data-i18n="privacy.localText">EinTest speichert Lernstand, Ergebnisse, Lesezeichen und Einstellungen im Browser oder auf dem Gerät. Die App verwendet keine Werbung, Analyse-SDKs oder Tracking-Cookies. Beim Aufruf der Web-App wird die Seite von GitHub Pages bereitgestellt.</p>
+    <h2 data-i18n="privacy.cloud">Optionales Cloud-Profil</h2>
+    <p data-i18n="privacy.cloudText">Wenn du ein Cloud-Profil erstellst, übermittelt EinTest deinen Lernstand und die von dir gewählten Einstellungen an den Synchronisierungsdienst bei Cloudflare. Gespeichert werden auch dein optionaler Anzeigename, zufällige Gerätekennungen und Prüfsummen der Zugangscodes. EinTest fragt weder eine E-Mail-Adresse noch deinen vollständigen Namen ab. Der private Wiederherstellungscode wird bei der Erstellung einmal angezeigt. Bewahre ihn sicher auf.</p>
+    <h2 data-i18n="privacy.delete">Cloud-Profil im Browser löschen</h2>
+    <p data-i18n="privacy.deleteText">Öffne die Einstellungen in der Web-App. Verbinde den Browser bei Bedarf mit deinem Wiederherstellungscode. Wähle im Lernprofil „Cloud-Profil löschen“ und bestätige. Dadurch werden der synchronisierte Lernstand und die Verbindungen aus dem aktiven Cloud-Speicher entfernt. Offline-Kopien auf anderen Geräten und exportierte Dateien verwaltest du auf diesen Geräten selbst.</p>
+    <p><a href="./#settings" data-i18n="privacy.openSettings">Einstellungen in der Web-App öffnen</a></p>
+    <p data-i18n="privacy.resetText">Für lokale Lerndaten gibt es unter „Einstellungen“ die Funktion „Fortschritt zurücksetzen“. Browser- oder App-Daten kannst du zusätzlich in den Systemeinstellungen entfernen.</p>
+    <p><a href="support.html" data-i18n="support.title">Hilfe zu EinTest</a></p>
+  </main>
+  <script type="module">
+    import { bindLanguage } from "./i18n.js";
+    bindLanguage();
+  </script>
+</body>
 </html>

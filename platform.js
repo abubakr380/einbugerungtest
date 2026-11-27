@@ -2,8 +2,8 @@ export const isNative = globalThis.Capacitor?.isNativePlatform?.() === true;
 const native = isNative ? await import("./native-platform.js") : null;
 export const deviceCredentials = native?.credentials;
 
-export async function saveBackupFile(name, text) {
-  if (native) return native.shareBackup(name, text);
+export async function saveBackupFile(name, text, title) {
+  if (native) return native.shareBackup(name, text, title);
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
@@ -31,4 +31,6 @@ export async function stopSpeech() {
 }
 
 export function listenToDevice(handlers) { return native?.listen(handlers); }
-export function scheduleStudyReminder(time) { return native?.scheduleReminder(time); }
+export function scheduleStudyReminder(time, copy, requestPermission) {
+  return native?.scheduleReminder(time, copy, requestPermission);
+}

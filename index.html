@@ -1,336 +1,386 @@
 <!doctype html>
 <html lang="de">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0e1a" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Kostenlos für den Einbürgerungstest üben. Alle Bundesländer, Probeprüfungen, englische Lernhilfe und Wiederholungsplan." />
+    <meta name="theme-color" content="#F8F6EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1C231E" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" data-i18n-content="app.description" content="Kostenlos für den Einbürgerungstest üben. Alle Bundesländer, Probeprüfungen, englische Lernhilfe und Wiederholungsplan." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="EinTest" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/icon-192.png" />
     <link rel="stylesheet" href="style.css" />
-    <title>EinTest – Einbürgerungstest</title>
+    <title data-i18n="app.title">EinTest – Einbürgerungstest</title>
   </head>
   <body>
     <svg class="svg-defs" aria-hidden="true">
-      <defs>
-        <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#69adff" />
-          <stop offset="1" stop-color="#3d75ff" />
-        </linearGradient>
-        <linearGradient id="result-ring-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#50e3a4" />
-          <stop offset="1" stop-color="#2f8cff" />
-        </linearGradient>
-      </defs>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 7c-2-2-5-3-9-3v14c4 0 7 1 9 3 2-2 5-3 9-3V4c-4 0-7 1-9 3Zm0 0v14"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h2m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+      <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+      <symbol id="icon-language" viewBox="0 0 24 24"><path d="M3 5h12m-6-2v2m-4 4c1.4 3.2 4.2 5.8 7 7m1-11c-.8 4.2-4.1 8.5-9 11m9 5 4-9 4 9m-6.7-3h5.4"/></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="icon-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
     </svg>
 
     <div class="app-shell" id="app">
       <header class="app-header">
-        <a class="brand" href="#home" aria-label="EinTest – Startseite">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a3 3 0 0 1 3 3v14a3.5 3.5 0 0 0-3.5-3.5H4V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H14v17a3.5 3.5 0 0 1 3.5-3.5H20v-11Z"/></svg>
-          </span>
-          <span><strong>EinTest</strong><small id="brand-state">Berlin</small></span>
-        </a>
-        <button class="install-button is-hidden" id="install-button" type="button" aria-label="App installieren">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-          <span>Installieren</span>
-        </button>
-        <div class="header-progress" id="header-progress" aria-label="Lernfortschritt">
-          <span class="mini-ring" aria-hidden="true"><i id="mini-ring-fill"></i></span>
-          <span><strong id="header-mastered">0</strong><small>gemeistert</small></span>
+        <div class="header-inner">
+          <a class="brand" href="#home" aria-label="EinTest – Startseite" data-i18n-label="app.homeLink">
+            <img src="assets/app-icon.svg" width="36" height="36" alt="" />
+            <strong>EinTest</strong>
+          </a>
+          <nav class="tab-bar" aria-label="Hauptnavigation" data-i18n-label="nav.label">
+            <button class="tab-button is-active" type="button" data-tab="home" aria-current="page"><svg aria-hidden="true"><use href="#icon-book"/></svg><span data-i18n="nav.home">Heute</span></button>
+            <button class="tab-button" type="button" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6" height="6" rx="1"/><rect x="14.5" y="3.5" width="6" height="6" rx="1"/><rect x="3.5" y="14.5" width="6" height="6" rx="1"/><rect x="14.5" y="14.5" width="6" height="6" rx="1"/></svg><span data-i18n="nav.topics">Themen</span></button>
+            <button class="tab-button" type="button" data-tab="catalogue"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span data-i18n="nav.questions">Fragen</span></button>
+            <button class="tab-button" type="button" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-7m7 7V5m7 14V9"/></svg><span data-i18n="nav.progress">Fortschritt</span></button>
+          </nav>
+          <div class="header-actions">
+            <button class="icon-button is-hidden" id="install-button" type="button" aria-label="App installieren" data-i18n-label="app.install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg></button>
+            <button class="language-switch" data-language-switch type="button" aria-label="Auf Englisch umstellen"><svg aria-hidden="true"><use href="#icon-language"/></svg><span lang="en">English</span></button>
+            <button class="icon-button settings-button" id="open-settings" type="button" aria-label="Einstellungen" data-i18n-label="nav.settings"><svg aria-hidden="true"><use href="#icon-settings"/></svg></button>
+          </div>
         </div>
       </header>
 
       <main class="main-content" id="main-content">
-        <div class="update-banner" id="update-banner" role="status" hidden><span>Eine neue Version ist bereit.</span><button type="button" id="apply-update">Aktualisieren</button></div>
-        <section class="tab-view is-active" id="view-home" data-view="home" aria-labelledby="home-title">
-          <aside class="ios-help" id="ios-help" hidden><p>Auf dem iPhone kannst du EinTest über „Teilen“ zum Home-Bildschirm hinzufügen.</p><button type="button" id="ios-help-close" aria-label="iPhone-Hinweis schließen">×</button></aside>
-          <div class="hero-section">
-            <h1 id="home-title">Einbürgerungs&shy;test</h1>
-            <label class="state-label" for="state-select">Mein Bundesland</label>
-            <select id="state-select"><option value="BE">Berlin</option></select>
-            <div class="hero-orb" aria-hidden="true">
-              <span class="orb-ring orb-ring-one"></span>
-              <span class="orb-ring orb-ring-two"></span>
-              <svg viewBox="0 0 64 64"><path d="M17 15h19a9 9 0 0 1 9 9v26H26a9 9 0 0 0-9 9V15Z"/><path d="M47 15h-3a9 9 0 0 0-9 9v26h3a9 9 0 0 1 9 9V15Z"/><path d="m25 31 5 5 10-12"/></svg>
-            </div>
+        <div class="notice" id="update-banner" role="status" hidden><span data-i18n="app.updateReady">Eine neue Version ist bereit.</span><button type="button" class="secondary-button" id="apply-update" data-i18n="app.update">Aktualisieren</button></div>
+        <section class="tab-view home-view is-active" id="view-home" data-view="home" aria-labelledby="home-title">
+          <aside class="notice" id="ios-help" hidden><p data-i18n="app.iosHelp">Auf dem iPhone kannst du EinTest über „Teilen“ zum Home-Bildschirm hinzufügen.</p><button class="icon-button" type="button" id="ios-help-close" aria-label="Hinweis schließen" data-i18n-label="app.dismiss"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></aside>
+          <header class="page-intro home-intro">
+            <div><p data-i18n="app.examName">Einbürgerungstest</p><h1 id="home-title" data-i18n="nav.home">Heute</h1></div>
+            <button class="state-chip" type="button" id="open-state" aria-label="Bundesland auswählen" data-i18n-label="settings.chooseState">
+              <svg aria-hidden="true"><use href="#icon-pin"/></svg><span id="brand-state">Berlin</span><svg aria-hidden="true"><use href="#icon-down"/></svg>
+            </button>
+          </header>
+
+          <div class="home-overview">
+            <section class="study-card" aria-labelledby="daily-title">
+              <p class="daily-label" data-i18n="daily.heading">Deine Tagesrunde</p>
+              <h2 id="daily-title">15 Fragen</h2>
+              <p class="daily-description" id="daily-description"></p>
+              <button type="button" class="primary-button" id="start-daily" data-start-mode="daily"><span data-i18n="daily.start">Übung starten</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+              <p class="daily-plan-note" id="daily-plan-note"></p>
+            </section>
+
+            <section class="home-progress surface" aria-labelledby="home-progress-title">
+              <div class="heading-row">
+                <h2 id="home-progress-title" data-i18n="home.yourProgress">Dein Fortschritt</h2>
+                <button class="icon-button progress-link" id="open-progress" type="button" aria-label="Fortschritt ansehen" data-i18n-label="home.openProgress"><svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+              </div>
+              <p class="home-mastery"><strong id="home-mastered">0</strong><span id="home-mastery-total">/ 310</span></p>
+              <p class="small-text" data-i18n="progress.mastery">Fragen gemeistert</p>
+              <progress id="home-mastery-bar" max="310" value="0" aria-labelledby="home-progress-title"></progress>
+              <div class="last-exam">
+                <div><strong data-i18n="home.lastExam">Letzte Probeprüfung</strong><p id="home-last-exam" class="small-text"></p></div>
+                <span id="home-exam-status" class="status-badge" hidden></span>
+              </div>
+            </section>
           </div>
 
-          <section class="quick-stats glass-card" aria-label="Schnellstatistik">
-            <div><span class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><strong id="home-mastered">0</strong><small>Gemeistert</small></div>
-            <div><span class="stat-icon stat-icon-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg></span><strong id="home-remaining">310</strong><small>Verbleibend</small></div>
-            <div><span class="stat-icon stat-icon-purple"><svg viewBox="0 0 24 24"><path d="M4 18V9m6 9V5m6 13v-7m4 7V3"/></svg></span><strong id="home-accuracy">0%</strong><small>Genauigkeit</small></div>
-          </section>
-
-          <section class="study-card glass-card" aria-labelledby="daily-title">
-            <div><h2 id="daily-title">Heute üben</h2><p id="daily-description"></p></div>
-            <button type="button" class="primary-button" id="start-daily" data-start-mode="daily">Loslegen</button>
-          </section>
-
           <section class="content-section" aria-labelledby="modes-title">
-            <div class="section-heading">
-              <div><span class="section-kicker">DEIN TRAINING</span><h2 id="modes-title">Übungsmodus wählen</h2></div>
-              <span class="section-count">4 Modi</span>
-            </div>
+            <h2 id="modes-title" data-i18n="home.otherPractice">Weitere Übungen</h2>
             <div class="mode-grid">
-              <button class="mode-card mode-card-featured" type="button" data-start-mode="all">
-                <span class="mode-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2"/></svg></span>
-                <span class="mode-copy"><strong>Alle Fragen</strong><small>Alle 310 zufällig üben</small><em><i id="all-progress-fill"></i></em></span>
-                <span class="mode-arrow"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              <button class="mode-card exam-mode" type="button" data-start-mode="strict">
+                <span class="mode-icon"><svg aria-hidden="true"><use href="#icon-document"/></svg></span>
+                <span class="mode-copy"><strong data-i18n="mode.exam">Probeprüfung</strong><small data-i18n="home.examNote">33 Fragen · 60 Minuten · auf Deutsch</small></span>
+                <svg class="row-arrow" aria-hidden="true"><use href="#icon-chevron"/></svg>
               </button>
-              <button class="mode-card" type="button" data-start-mode="strict">
-                <span class="mode-icon mode-icon-purple"><svg viewBox="0 0 24 24"><path d="M8 3h8v3H8zM6 5h12a2 2 0 0 1 2 2v14H4V7a2 2 0 0 1 2-2Z"/><path d="m8 13 3 3 5-6"/></svg></span>
-                <span class="mode-copy"><span class="mode-title-line"><strong>Probeprüfung</strong><b>60 MIN</b></span><small>33 Fragen · Bestehen ab 17</small></span>
-                <span class="mode-arrow"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              <button class="mode-card" type="button" data-start-mode="all">
+                <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></span>
+                <span class="mode-copy"><strong data-i18n="mode.all">Alle Fragen</strong><small data-i18n="home.allNote">310 Fragen in zufälliger Reihenfolge</small></span>
+                <svg class="row-arrow" aria-hidden="true"><use href="#icon-chevron"/></svg>
               </button>
               <button class="mode-card" type="button" data-start-mode="weak">
-                <span class="mode-icon mode-icon-red"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
-                <span class="mode-copy"><span class="mode-title-line"><strong>Schwachstellen</strong><b class="red-badge" id="weak-count">0</b></span><small>Falsch beantwortete Fragen</small></span>
-                <span class="mode-arrow"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 1 7M5 5v5h5"/></svg></span>
+                <span class="mode-copy"><strong data-i18n="mode.mistakes">Fehler wiederholen</strong><small id="weak-count"></small></span>
+                <svg class="row-arrow" aria-hidden="true"><use href="#icon-chevron"/></svg>
               </button>
               <button class="mode-card" type="button" data-start-mode="unmastered">
-                <span class="mode-icon mode-icon-cyan"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.75V19h8v-3.25A7 7 0 0 0 12 3Z"/><path d="M9 22h6M9 12l2 2 4-4"/></svg></span>
-                <span class="mode-copy"><strong>Noch nicht gemeistert</strong><small><span id="unmastered-count">310</span> Fragen verbleiben</small></span>
-                <span class="mode-arrow"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                <span class="mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+                <span class="mode-copy"><strong data-i18n="mode.unmastered">Noch nicht gemeistert</strong><small id="unmastered-count"></small></span>
+                <svg class="row-arrow" aria-hidden="true"><use href="#icon-chevron"/></svg>
               </button>
             </div>
           </section>
 
-          <button type="button" id="open-themes" class="theme-shortcut"><span><strong>Nach Themen üben</strong><small>Thema wählen und Lernfortschritt ansehen</small></span><span aria-hidden="true">→</span></button>
-          <button type="button" id="open-profile" class="secondary-button profile-shortcut">Fortschritt sichern oder übertragen</button>
-          <section class="exam-card glass-card" aria-labelledby="exam-info-title">
-            <span class="exam-card-icon"><svg viewBox="0 0 24 24"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="M6 10v6c3 2 9 2 12 0v-6M21 8v7"/></svg></span>
-            <div><span class="section-kicker">ECHTER TEST</span><h2 id="exam-info-title">So läuft die Prüfung ab</h2>
-              <div class="exam-facts"><span><strong>33</strong><small>Fragen</small></span><i></i><span><strong>60</strong><small>Minuten</small></span><i></i><span><strong>17</strong><small>zum Bestehen</small></span></div>
-              <p>30 allgemeine Fragen und 3 Fragen für <span id="exam-region">Berlin</span>. Lösungen erscheinen nach der Abgabe.</p>
-            </div>
-          </section>
-          <p class="source-note">Unabhängige Lern-App · <a href="https://oet.bamf.de/ords/oetut/f?p=514:1" target="_blank" rel="noopener noreferrer">BAMF-Fragenkatalog</a> · <a href="support.html">Hilfe und Datenschutz</a></p>
+          <details class="exam-info surface">
+            <summary data-i18n="home.examInfo">So läuft die Prüfung ab</summary>
+            <p id="exam-region"></p>
+            <p data-i18n="home.examPass">Mit 17 richtigen Antworten bestehst du. Die Lösungen siehst du nach der Abgabe.</p>
+          </details>
+          <footer class="source-note">
+            <span data-i18n="app.independent">Unabhängige Lern-App</span>
+            <a href="https://oet.bamf.de/ords/oetut/f?p=514:1" target="_blank" rel="noopener noreferrer" data-i18n="app.officialCatalogue">BAMF-Fragenkatalog</a>
+            <a href="support.html" data-i18n="app.helpPrivacy">Hilfe und Datenschutz</a>
+          </footer>
         </section>
 
         <section class="tab-view" id="view-practice" data-view="practice" aria-labelledby="practice-title" hidden>
           <header class="page-intro">
-            <span class="section-kicker">GEZIELT LERNEN</span>
-            <h1 id="practice-title">Themenbereiche</h1>
-            <p>Konzentriere dich auf ein Thema und sieh deinen Fortschritt auf einen Blick.</p>
+            <h1 id="practice-title" data-i18n="nav.topics">Themen</h1>
+            <p id="theme-summary"></p>
           </header>
-          <p class="theme-summary" id="theme-summary"></p>
-          <div class="theme-filter" id="theme-filter" role="group" aria-label="Fragen je Thema"><button type="button" data-theme-filter="all" aria-pressed="true">Alle Fragen</button><button type="button" data-theme-filter="unmastered" aria-pressed="false">Nur offene Fragen</button></div>
-          <p class="theme-explanation">Eine Frage gilt nach drei fälligen richtigen Wiederholungen als gemeistert.</p>
-          <button class="berlin-card" id="berlin-category-card" type="button" data-category="regional">
-            <span class="mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 4 14 0v11c-5 4-9-4-14 0"/></svg></span>
-            <span class="category-copy"><span class="category-topline"><span><small>BUNDESLAND</small><strong id="regional-name">Berlin</strong></span><b id="berlin-category-count">0 / 10</b></span><em><i id="berlin-category-fill"></i></em><small>10 landesspezifische Fragen</small></span>
-            <span class="mode-arrow"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
-          </button>
-          <div class="category-list" id="category-list"></div>
+          <div class="theme-filter" id="theme-filter" role="group" aria-label="Fragen je Thema" data-i18n-label="topics.filter">
+            <button type="button" data-theme-filter="all" aria-pressed="true" data-i18n="mode.all">Alle Fragen</button>
+            <button type="button" data-theme-filter="unmastered" aria-pressed="false" data-i18n="topics.onlyOpen">Nur offene Fragen</button>
+          </div>
+          <div class="category-list">
+            <button class="category-card" id="berlin-category-card" type="button" data-category="regional">
+              <span class="mode-icon"><svg aria-hidden="true"><use href="#icon-pin"/></svg></span>
+              <span class="category-copy">
+                <span class="category-line"><strong id="regional-name">Berlin</strong><small id="berlin-category-count">0 / 10</small></span>
+                <small class="theme-detail" data-i18n="topics.regional">Landesspezifische Fragen</small>
+                <span class="meter" aria-hidden="true"><i id="berlin-category-fill"></i></span>
+              </span>
+              <svg class="row-arrow" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </button>
+            <div id="category-list"></div>
+          </div>
+          <p class="theme-explanation" data-i18n="topics.masteryHelp">Eine Frage gilt nach drei fälligen richtigen Wiederholungen als gemeistert.</p>
         </section>
 
         <section class="tab-view" id="view-catalogue" data-view="catalogue" aria-labelledby="catalogue-title" hidden>
-          <header class="page-intro"><h1 id="catalogue-title">Fragenkatalog</h1></header>
-          <div class="catalogue-filters glass-card">
-            <label for="catalogue-query">Suche auf Deutsch oder Englisch</label>
-            <input id="catalogue-query" type="search" placeholder="Begriff oder Fragennummer" />
+          <header class="page-intro"><h1 id="catalogue-title" data-i18n="catalogue.title">Fragenkatalog</h1></header>
+          <div class="catalogue-filters surface">
+            <label class="catalogue-search">
+              <span data-i18n="catalogue.search">Suche auf Deutsch oder Englisch</span>
+              <span class="search-input"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="catalogue-query" type="search" placeholder="Begriff oder Fragennummer" data-i18n-placeholder="catalogue.placeholder" /></span>
+            </label>
             <div class="field-pair">
-              <label>Thema <select id="catalogue-topic"><option value="">Alle Themen</option></select></label>
-              <label>Lernstand <select id="catalogue-status"><option value="">Alle Fragen</option><option value="bookmarked">Gemerkt</option><option value="due">Heute fällig</option><option value="new">Unbeantwortet</option><option value="mastered">Gemeistert</option><option value="weak">Schwachstellen</option></select></label>
+              <label><span data-i18n="catalogue.topic">Thema</span><select id="catalogue-topic"></select></label>
+              <label><span data-i18n="catalogue.status">Lernstand</span><select id="catalogue-status">
+                <option value="" data-i18n="mode.all">Alle Fragen</option>
+                <option value="bookmarked" data-i18n="study.saved">Gemerkt</option>
+                <option value="due" data-i18n="catalogue.due">Heute fällig</option>
+                <option value="new" data-i18n="catalogue.new">Unbeantwortet</option>
+                <option value="mastered" data-i18n="progress.mastered">Gemeistert</option>
+                <option value="weak" data-i18n="catalogue.weak">Falsch beantwortet</option>
+              </select></label>
             </div>
           </div>
-          <p id="catalogue-count" class="theme-summary" role="status"></p>
-          <div id="catalogue-list" class="catalogue-list"></div>
-          <button type="button" class="secondary-button" id="catalogue-more" hidden>Weitere Fragen anzeigen</button>
-          <details class="catalogue-glossary glass-card" id="glossary"><summary>Glossar</summary><dl id="glossary-list"></dl></details>
+          <p id="catalogue-count" class="list-caption" role="status"></p>
+          <div id="catalogue-list" class="catalogue-list surface"></div>
+          <button type="button" class="secondary-button more-button" id="catalogue-more" data-i18n="catalogue.more" hidden>Weitere Fragen anzeigen</button>
+          <details class="catalogue-glossary surface" id="glossary"><summary data-i18n="catalogue.glossary">Glossar</summary><dl id="glossary-list"></dl></details>
         </section>
 
         <section class="tab-view" id="view-stats" data-view="stats" aria-labelledby="stats-title" hidden>
-          <header class="page-intro stats-intro">
-            <span class="section-kicker">DEIN FORTSCHRITT</span>
-            <h1 id="stats-title">Statistik</h1>
-            <p>Jede Antwort bringt dich deinem Ziel näher.</p>
-          </header>
-          <section class="accuracy-card glass-card" aria-labelledby="accuracy-title">
-            <div class="accuracy-ring-wrap">
-              <svg class="accuracy-ring" viewBox="0 0 140 140" role="img" aria-labelledby="accuracy-ring-title accuracy-ring-desc">
-                <title id="accuracy-ring-title">Gesamtgenauigkeit</title><desc id="accuracy-ring-desc">Anteil richtiger Antworten an allen beantworteten Fragen.</desc>
-                <circle class="ring-track" cx="70" cy="70" r="58" />
-                <circle class="ring-value" id="stats-ring-value" cx="70" cy="70" r="58" pathLength="100" />
-              </svg>
-              <div><strong id="stats-accuracy">0%</strong><small>Genauigkeit</small></div>
+          <header class="page-intro"><h1 id="stats-title" data-i18n="nav.progress">Fortschritt</h1></header>
+          <div class="progress-overview">
+            <section class="progress-summary surface" aria-labelledby="mastery-title">
+              <h2 id="mastery-title" data-i18n="progress.mastery">Fragen gemeistert</h2>
+              <p class="home-mastery"><strong id="stats-mastered">0</strong><span id="stats-mastery-total">/ 310</span></p>
+              <progress id="stats-mastery-bar" max="310" value="0" aria-labelledby="mastery-title"></progress>
+              <dl class="stats-grid">
+                <div><dt data-i18n="progress.answered">Beantwortet</dt><dd id="stats-answered">0</dd></div>
+                <div><dt data-i18n="study.correct">Richtig</dt><dd id="stats-correct">0</dd></div>
+                <div><dt data-i18n="study.incorrect">Falsch</dt><dd id="stats-wrong">0</dd></div>
+                <div><dt data-i18n="progress.accuracy">Genauigkeit</dt><dd id="stats-accuracy">0%</dd></div>
+              </dl>
+            </section>
+            <section class="streak-card surface" aria-labelledby="streak-title">
+              <h2 id="streak-title" data-i18n="progress.streak">Richtige Antworten in Folge</h2>
+              <dl class="streak-values">
+                <div><dt data-i18n="progress.current">Aktuell</dt><dd id="current-streak">0</dd></div>
+                <div><dt data-i18n="progress.best">Rekord</dt><dd id="best-streak">0</dd></div>
+              </dl>
+              <p class="small-text" id="study-streak"></p>
+            </section>
+          </div>
+
+          <section class="content-section" aria-labelledby="history-title">
+            <div class="heading-row"><h2 id="history-title" data-i18n="progress.examHistory">Probeprüfungen</h2><span class="small-text" id="history-count"></span></div>
+            <div class="history-list surface" id="exam-history"></div>
+          </section>
+
+          <section class="content-section" aria-labelledby="theme-progress-title">
+            <h2 id="theme-progress-title" data-i18n="progress.byTopic">Fortschritt je Thema</h2>
+            <div id="theme-stats" class="breakdown-list surface"></div>
+          </section>
+          <button type="button" id="open-profile" class="text-button profile-shortcut"><span data-i18n="profile.openSettings">Lernprofil und Sicherungen</span><svg aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+        </section>
+
+        <section class="tab-view settings-view" id="view-settings" data-view="settings" aria-labelledby="settings-title" hidden>
+          <header class="page-intro"><h1 id="settings-title" data-i18n="nav.settings">Einstellungen</h1></header>
+          <section class="settings-card surface" aria-labelledby="general-title">
+            <h2 id="general-title" data-i18n="settings.general">Allgemein</h2>
+            <div class="field-pair general-fields">
+              <label><span data-i18n="settings.language">Sprache</span><select id="language-select" data-language-select><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select></label>
+              <label><span data-i18n="settings.state">Bundesland</span><select id="state-select"><option value="BE">Berlin</option></select></label>
             </div>
-            <div><span class="section-kicker">GESAMTLEISTUNG</span><h2 id="accuracy-title">Bleib konsequent dran</h2><p id="accuracy-message">Beantworte deine erste Frage, um deine Statistik zu starten.</p></div>
           </section>
-
-          <section class="stats-grid" aria-label="Antwortstatistik">
-            <div class="stat-card"><span class="stat-icon stat-icon-blue"><svg viewBox="0 0 24 24"><path d="M7 4h10v16H7zM4 7h3m10 0h3"/></svg></span><strong id="stats-answered">0</strong><small>Beantwortet</small></div>
-            <div class="stat-card"><span class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><strong id="stats-correct">0</strong><small>Richtig</small></div>
-            <div class="stat-card"><span class="stat-icon stat-icon-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span><strong id="stats-wrong">0</strong><small>Falsch</small></div>
-            <div class="stat-card"><span class="stat-icon stat-icon-purple"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg></span><strong id="stats-mastered">0</strong><small>Gemeistert</small></div>
-          </section>
-
-          <section class="streak-card glass-card" aria-labelledby="streak-title">
-            <span class="flame-icon"><svg viewBox="0 0 24 24"><path d="M13 2c1 5-3 5-3 9 0 2 1 3 2 4-3 0-5-2-5-5-3 3-3 8 0 11 4 4 12 2 13-4 1-5-2-10-7-15Z"/></svg></span>
-            <div><span class="section-kicker">SERIE</span><h2 id="streak-title">Weiter so!</h2><p>Richtige Antworten in Folge</p></div>
-            <div class="streak-values"><span><strong id="current-streak">0</strong><small>Aktuell</small></span><i></i><span><strong id="best-streak">0</strong><small>Rekord</small></span></div>
-          </section>
-
-          <section class="history-section" aria-labelledby="history-title">
-            <div class="section-heading"><div><span class="section-kicker">PROBEPRÜFUNGEN</span><h2 id="history-title">Letzte Ergebnisse</h2></div><span class="section-count" id="history-count">0 Versuche</span></div>
-            <div class="history-list" id="exam-history"></div>
-          </section>
-
-          <section class="profile-card glass-card" aria-labelledby="plan-title">
-            <h2 id="plan-title">Lernplan</h2>
-            <p><strong id="study-streak">0</strong> Lerntage in Folge</p>
+          <section class="settings-card surface" aria-labelledby="plan-title">
+            <h2 id="plan-title" data-i18n="settings.plan">Lernplan</h2>
             <form id="study-form" class="study-form">
               <div class="field-pair">
-                <label>Prüfungstermin <input id="exam-date" type="date" /></label>
-                <label>Fragen pro Tag <input id="daily-goal" type="number" min="1" max="100" value="15" required /></label>
+                <label><span data-i18n="settings.examDate">Prüfungstermin</span><input id="exam-date" type="date" /></label>
+                <label><span data-i18n="settings.dailyGoal">Fragen pro Tag</span><input id="daily-goal" type="number" min="1" max="100" value="15" required /></label>
               </div>
-              <button type="submit" class="secondary-button">Lernplan speichern</button>
+              <button type="submit" class="secondary-button" data-i18n="settings.savePlan">Lernplan speichern</button>
             </form>
             <form id="reminder-form" class="study-form" hidden>
-              <label>Erinnerungszeit <input id="reminder-time" type="time" /></label>
-              <button type="submit" class="secondary-button">Erinnerung speichern</button>
-              <button type="button" id="reminder-off" class="secondary-button">Erinnerung ausschalten</button>
+              <label><span data-i18n="settings.reminderTime">Erinnerungszeit</span><input id="reminder-time" type="time" /></label>
+              <div class="profile-actions">
+                <button type="submit" class="secondary-button" data-i18n="settings.saveReminder">Erinnerung speichern</button>
+                <button type="button" id="reminder-off" class="secondary-button" data-i18n="settings.disableReminder">Erinnerung ausschalten</button>
+              </div>
             </form>
           </section>
-
-          <section class="theme-progress-section" aria-labelledby="theme-progress-title"><div class="section-heading"><div><span class="section-kicker">THEMEN</span><h2 id="theme-progress-title">Fortschritt je Thema</h2></div></div><p class="theme-explanation">Gemeisterte Fragen in allen Übungsmodi. Tippe auf ein Thema, um zu üben.</p><div id="theme-stats" class="breakdown-list"></div></section>
-
-          <section class="profile-card glass-card" aria-labelledby="profile-title">
-            <h2 id="profile-title">Dein Lernprofil</h2>
+          <section class="settings-card surface" aria-labelledby="profile-title">
+            <h2 id="profile-title" data-i18n="profile.title" tabindex="-1">Dein Lernprofil</h2>
             <p id="profile-current"></p>
             <div id="profile-guest">
               <form id="local-profile-form" class="study-form" hidden>
-                <label>Lokales Lernprofil <select id="local-profile"></select></label>
-                <button type="submit" class="secondary-button">Profil öffnen</button>
+                <label><span data-i18n="profile.localProfile">Lokales Lernprofil</span><select id="local-profile"></select></label>
+                <button type="submit" class="secondary-button" data-i18n="profile.open">Profil öffnen</button>
               </form>
-              <details><summary>Privates Cloud-Profil erstellen</summary>
+              <details><summary data-i18n="profile.makePrivate">Privates Cloud-Profil erstellen</summary>
                 <form id="profile-form" class="study-form">
-                  <label>Anzeigename (optional) <input id="username" type="text" maxlength="32" /></label>
-                  <label class="checkbox-label"><input id="include-local" type="checkbox" /> Lokalen Lernfortschritt übernehmen</label>
-                  <button type="submit" class="primary-button">Cloud-Profil erstellen</button>
+                  <label><span data-i18n="profile.displayName">Anzeigename (optional)</span><input id="username" type="text" maxlength="32" /></label>
+                  <label class="checkbox-label"><input id="include-local" type="checkbox" /><span data-i18n="profile.includeLocal">Lokalen Lernfortschritt übernehmen</span></label>
+                  <button type="submit" class="primary-button" data-i18n="profile.create">Cloud-Profil erstellen</button>
                 </form>
               </details>
-              <details><summary>Mit einem Profil verbinden</summary>
+              <details><summary data-i18n="profile.join">Mit einem Profil verbinden</summary>
                 <form id="join-form" class="study-form">
-                  <label>Verbindungs- oder Wiederherstellungscode <input id="pairing-input" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="80" required /></label>
-                  <button type="submit" class="primary-button">Gerät verbinden</button>
+                  <label><span data-i18n="profile.pairingInput">Verbindungs- oder Wiederherstellungscode</span><input id="pairing-input" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="80" required /></label>
+                  <button type="submit" class="primary-button" data-i18n="profile.pair">Gerät verbinden</button>
                 </form>
               </details>
-              <button type="button" class="secondary-button" id="refresh-legacy" hidden>Früheren Cloud-Stand übernehmen</button>
+              <button type="button" class="secondary-button" id="refresh-legacy" data-i18n="profile.refreshLegacy" hidden>Früheren Cloud-Stand übernehmen</button>
             </div>
-            <section id="profile-paired" hidden aria-label="Verbundene Geräte">
+            <section id="profile-paired" hidden aria-label="Verbundene Geräte" data-i18n-label="profile.devices">
               <div class="profile-actions">
-                <button type="button" class="secondary-button" id="pair-device">Weiteres Gerät verbinden</button>
-                <button type="button" class="secondary-button" id="list-devices">Geräte verwalten</button>
+                <button type="button" class="secondary-button" id="pair-device" data-i18n="profile.pairOther">Weiteres Gerät verbinden</button>
+                <button type="button" class="secondary-button" id="list-devices" data-i18n="profile.manageDevices">Geräte verwalten</button>
               </div>
               <ul id="connected-devices" class="device-list" hidden></ul>
               <div class="profile-actions">
-                <button type="button" class="secondary-button" id="sync-now">Jetzt synchronisieren</button>
-                <button type="button" class="secondary-button" id="disconnect-profile">Nur lokal üben</button>
-                <button type="button" class="secondary-button" id="delete-profile">Cloud-Profil löschen</button>
+                <button type="button" class="secondary-button" id="sync-now" data-i18n="profile.syncNow">Jetzt synchronisieren</button>
+                <button type="button" class="secondary-button" id="disconnect-profile" data-i18n="profile.disconnect">Nur lokal üben</button>
+                <button type="button" class="danger-button" id="delete-profile" data-i18n="profile.delete">Cloud-Profil löschen</button>
               </div>
             </section>
-            <p id="sync-status" role="status" aria-live="polite">Nur auf diesem Gerät gespeichert</p>
+            <p id="sync-status" class="small-text" role="status" aria-live="polite"></p>
             <div class="profile-actions">
-              <button class="secondary-button" type="button" id="export-progress">Sicherung exportieren</button>
-              <button class="secondary-button" type="button" id="restore-progress">Sicherung öffnen</button>
+              <button class="secondary-button" type="button" id="export-progress" data-i18n="profile.export">Sicherung exportieren</button>
+              <button class="secondary-button" type="button" id="restore-progress" data-i18n="profile.restore">Sicherung öffnen</button>
               <input id="restore-file" type="file" accept=".json,application/json" hidden />
             </div>
-            <p><a href="privacy.html">Datenschutz und Löschung</a></p>
           </section>
-
-          <button class="danger-button" id="reset-progress" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg>Fortschritt zurücksetzen</button>
+          <section class="settings-card surface" aria-labelledby="support-title">
+            <h2 id="support-title" data-i18n="settings.help">Hilfe</h2>
+            <div class="settings-links">
+              <a href="support.html" data-i18n="support.title">Hilfe zu EinTest</a>
+              <a href="privacy.html" data-i18n="privacy.title">Datenschutz und Löschung</a>
+            </div>
+            <button class="danger-button" id="reset-progress" type="button" data-i18n="settings.reset">Fortschritt zurücksetzen</button>
+          </section>
         </section>
       </main>
-
-      <nav class="tab-bar" aria-label="Hauptnavigation">
-        <button class="tab-button is-active" type="button" data-tab="home" aria-current="page"><span><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3V11Z"/></svg></span><small>Home</small></button>
-        <button class="tab-button" type="button" data-tab="practice"><span><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a3 3 0 0 1 3 3v14a3.5 3.5 0 0 0-3.5-3.5H4V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H14v17a3.5 3.5 0 0 1 3.5-3.5H20v-11Z"/></svg></span><small>Themen</small></button>
-        <button class="tab-button" type="button" data-tab="catalogue"><span><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span><small>Fragen</small></button>
-        <button class="tab-button" type="button" data-tab="stats"><span><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg></span><small>Statistik</small></button>
-      </nav>
     </div>
 
     <section class="overlay quiz-overlay" id="quiz-overlay" role="dialog" aria-modal="true" aria-labelledby="quiz-question" hidden>
-      <header class="quiz-header">
-        <button class="icon-button" id="exit-quiz" type="button" aria-label="Quiz verlassen"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-        <div class="quiz-header-center"><strong id="quiz-progress-text">1 / 310</strong><span id="quiz-mode-badge">Alle Fragen</span></div>
-        <div class="quiz-header-actions"><span class="timer is-hidden" id="quiz-timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>60:00</b></span><button class="translation-toggle" id="translation-toggle" type="button" aria-pressed="false" aria-label="Englische Übersetzung einblenden">🇬🇧</button></div>
+      <header class="overlay-header">
+        <button class="icon-button" id="exit-quiz" type="button" aria-label="Runde verlassen" data-i18n-label="quiz.exit"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+        <div class="quiz-header-center"><span id="quiz-mode-badge"></span><strong id="quiz-progress-text"></strong></div>
+        <span class="timer is-hidden" id="quiz-timer" aria-label="Verbleibende Zeit" data-i18n-label="quiz.timeLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>60:00</b></span>
       </header>
-      <div class="quiz-progress-track"><i id="quiz-progress-fill"></i></div>
+      <div class="quiz-progress-track" aria-hidden="true"><i id="quiz-progress-fill"></i></div>
       <main class="quiz-main">
         <div id="exam-tools" class="exam-tools" hidden>
           <div class="inline-actions">
-            <button type="button" class="secondary-button" id="exam-flag" aria-pressed="false">Frage markieren</button>
-            <button type="button" class="secondary-button" id="exam-submit">Prüfung abgeben</button>
+            <button type="button" class="secondary-button" id="exam-flag" aria-pressed="false"></button>
+            <button type="button" class="text-button" id="exam-submit"></button>
           </div>
-          <details id="exam-overview"><summary id="exam-overview-label">Übersicht</summary><div id="exam-grid" class="exam-grid" aria-label="Fragenübersicht"></div></details>
+          <details id="exam-overview">
+            <summary id="exam-overview-label"></summary>
+            <div id="exam-grid" class="exam-grid" aria-label="Fragenübersicht" data-i18n-label="exam.overview"></div>
+          </details>
         </div>
         <article class="question-card" id="question-card">
-          <div class="question-meta"><span id="question-number">FRAGE 1</span><span id="question-category">Geschichte</span></div>
-          <img class="question-image" id="question-image" alt="" hidden />
-          <small class="image-credit" id="question-image-credit" hidden></small>
-          <h1 id="quiz-question" tabindex="-1"></h1>
-          <div class="translation-block" id="question-translation" lang="en"><span>ENGLISH</span><p></p></div>
+          <div class="question-meta"><span id="question-number"></span><span id="question-category"></span></div>
+          <h1 id="quiz-question" lang="de" tabindex="-1"></h1>
+          <div class="translation-block" id="question-translation" lang="en"><p></p></div>
+          <img class="question-image" id="question-image" lang="de" alt="" hidden />
+          <small class="image-credit" id="question-image-credit" lang="de" hidden></small>
           <div class="inline-actions" id="study-actions">
-            <button type="button" class="secondary-button" id="quiz-speak">Vorlesen</button>
-            <button type="button" class="secondary-button" id="quiz-bookmark" aria-pressed="false">Merken</button>
+            <button class="secondary-button translation-toggle" id="translation-toggle" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-language"/></svg><span></span></button>
+            <button type="button" class="text-button" id="quiz-speak" data-i18n="study.listen">Vorlesen</button>
+            <button type="button" class="text-button" id="quiz-bookmark" aria-pressed="false"></button>
           </div>
         </article>
-        <div class="options-list" id="quiz-options" role="group" aria-label="Antwortmöglichkeiten"></div>
+        <div class="options-list" id="quiz-options" role="group" aria-label="Antwortmöglichkeiten" data-i18n-label="quiz.answers"></div>
         <aside class="feedback-panel" id="feedback-panel" aria-live="polite" hidden>
           <div class="feedback-heading"><span id="feedback-icon"></span><strong id="feedback-title"></strong></div>
-          <p id="feedback-context"></p>
-          <div class="translation-block" id="feedback-translation" lang="en"><span>ENGLISH EXPLANATION</span><p></p></div>
-          <div class="inline-actions"><div id="feedback-glossary"></div><a id="feedback-source" target="_blank" rel="noopener noreferrer">Quelle</a><a id="feedback-report">Fehler melden</a></div>
+          <p id="feedback-context" lang="de"></p>
+          <div class="translation-block" id="feedback-translation" lang="en"><p></p></div>
+          <div class="inline-actions"><div id="feedback-glossary"></div><a id="feedback-source" target="_blank" rel="noopener noreferrer" data-i18n="study.source">Quelle</a><a id="feedback-report" data-i18n="study.report">Fehler melden</a></div>
         </aside>
       </main>
-      <footer class="quiz-footer" id="quiz-footer"><button class="secondary-button" id="previous-question" type="button">Zurück</button><button class="primary-button" id="next-question" type="button">Weiter<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></footer>
+      <footer class="overlay-footer quiz-footer" id="quiz-footer">
+        <button class="secondary-button" id="previous-question" type="button" data-i18n="quiz.previous">Zurück</button>
+        <button class="primary-button" id="next-question" type="button"><span></span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+      </footer>
     </section>
 
     <section class="overlay results-overlay" id="results-overlay" role="dialog" aria-modal="true" aria-labelledby="results-title" hidden>
+      <header class="overlay-header results-header">
+        <button class="icon-button" id="close-results" type="button" aria-label="Ergebnis schließen" data-i18n-label="results.close"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+        <strong data-i18n="results.title">Auswertung</strong>
+      </header>
       <main class="results-main">
-        <div class="results-topline"><span class="section-kicker">ERGEBNIS</span><button class="icon-button" id="close-results" type="button" aria-label="Ergebnis schließen"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <section class="score-hero">
-          <div class="result-ring-wrap">
-            <svg viewBox="0 0 180 180" role="img" aria-labelledby="result-ring-title result-ring-desc"><title id="result-ring-title">Testergebnis</title><desc id="result-ring-desc">Prozentualer Anteil korrekter Antworten.</desc><circle class="result-ring-track" cx="90" cy="90" r="72"/><circle class="result-ring-value" id="result-ring-value" cx="90" cy="90" r="72" pathLength="100"/></svg>
-            <div><strong id="result-percent">0%</strong><small>Richtig</small></div>
-          </div>
-          <span class="result-badge" id="result-badge" hidden></span>
-          <h1 id="results-title" tabindex="-1">Auswertung</h1>
-          <p><strong id="result-score">0 von 0</strong> Fragen richtig beantwortet</p>
+          <h1 id="results-title" tabindex="-1"></h1>
+          <p class="result-score" id="result-score"></p>
+          <p data-i18n="results.correct">Fragen richtig beantwortet</p>
+          <p id="result-pass-note" class="small-text" data-i18n="results.passNote" hidden>17 richtige Antworten zum Bestehen</p>
         </section>
-        <section class="breakdown-section" aria-labelledby="breakdown-title"><div class="section-heading"><div><span class="section-kicker">AUSWERTUNG</span><h2 id="breakdown-title">Nach Themenbereich</h2></div></div><div class="breakdown-list" id="category-breakdown"></div></section>
-        <section class="review-section" id="wrong-review-section" aria-labelledby="wrong-review-title"><div class="section-heading"><div><span class="section-kicker">WIEDERHOLEN</span><h2 id="wrong-review-title">Falsche Antworten</h2></div><span class="section-count" id="wrong-review-count">0</span></div><div class="wrong-review-list" id="wrong-review-list"></div></section>
-        <section class="review-section" id="unanswered-review" hidden><h2>Unbeantwortete Fragen (<span id="unanswered-count">0</span>)</h2><div class="wrong-review-list" id="unanswered-list"></div></section>
-        <details class="review-section" id="correct-review" hidden><summary>Richtige Antworten und Erklärungen</summary><div class="wrong-review-list" id="correct-list"></div></details>
+        <section class="content-section" aria-labelledby="breakdown-title">
+          <h2 id="breakdown-title" data-i18n="results.byTopic">Nach Themenbereich</h2>
+          <div class="breakdown-list surface" id="category-breakdown"></div>
+        </section>
+        <section class="content-section" id="wrong-review-section" aria-labelledby="wrong-review-title">
+          <div class="heading-row"><h2 id="wrong-review-title" data-i18n="results.wrong">Falsche Antworten</h2><span class="small-text" id="wrong-review-count">0</span></div>
+          <div class="wrong-review-list" id="wrong-review-list"></div>
+        </section>
+        <section class="content-section" id="unanswered-review" hidden>
+          <div class="heading-row"><h2 data-i18n="results.unanswered">Unbeantwortete Fragen</h2><span class="small-text" id="unanswered-count">0</span></div>
+          <div class="wrong-review-list" id="unanswered-list"></div>
+        </section>
+        <details class="correct-review surface" id="correct-review" hidden><summary data-i18n="results.reviewCorrect">Richtige Antworten und Erklärungen</summary><div class="wrong-review-list" id="correct-list"></div></details>
       </main>
-      <footer class="results-footer"><button class="secondary-button" id="try-again" type="button"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Noch einmal</button><button class="primary-button" id="back-home" type="button">Zur Startseite<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></footer>
+      <footer class="overlay-footer results-footer">
+        <button class="secondary-button" id="try-again" type="button" data-i18n="results.retry">Noch einmal</button>
+        <button class="primary-button" id="back-home" type="button"><span data-i18n="results.home">Zur Startseite</span><svg aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+      </footer>
     </section>
 
-    <dialog class="confirm-dialog" id="pairing-dialog" aria-labelledby="pairing-title">
-      <h2 id="pairing-title">Verbindungscode</h2>
+    <dialog class="confirm-dialog" id="pairing-dialog" aria-labelledby="pairing-title" aria-describedby="pairing-help">
+      <h2 id="pairing-title"></h2>
       <p id="pairing-help"></p>
-      <input id="pairing-code" type="text" aria-label="Code" readonly />
-      <form method="dialog" class="inline-actions">
-        <button type="button" class="secondary-button" id="copy-code">Kopieren</button>
-        <button class="secondary-button">Schließen</button>
+      <input id="pairing-code" type="text" aria-label="Code" data-i18n-label="profile.code" readonly />
+      <form method="dialog" class="dialog-actions">
+        <button type="button" class="primary-button" id="copy-code" data-i18n="profile.copy">Kopieren</button>
+        <button class="secondary-button" data-i18n="common.close">Schließen</button>
       </form>
     </dialog>
 
-    <dialog class="confirm-dialog" id="confirm-dialog">
-      <div class="dialog-icon" id="dialog-icon"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></div>
-      <h2 id="dialog-title">Quiz verlassen?</h2>
-      <p id="dialog-message">Dein Fortschritt in dieser Runde geht verloren.</p>
-      <div><button class="secondary-button" id="dialog-cancel" type="button">Abbrechen</button><button class="danger-button filled" id="dialog-confirm" type="button">Verlassen</button></div>
+    <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-message"></p>
+      <div class="dialog-actions">
+        <button class="secondary-button" id="dialog-cancel" type="button" data-i18n="common.cancel">Abbrechen</button>
+        <button class="primary-button" id="dialog-confirm" type="button"></button>
+      </div>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

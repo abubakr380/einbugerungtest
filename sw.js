@@ -1,6 +1,6 @@
 importScripts("./catalogue-assets.js");
 
-const CACHE_NAME = "eintest-berlin-v12";
+const CACHE_NAME = "eintest-berlin-v13";
 const LEGACY_AUTO_ACTIVATE = new Set([
   "eintest-berlin-v2",
   "eintest-berlin-v3",
@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./privacy.html",
   "./ATTRIBUTION.txt",
   "./app.js",
+  "./i18n.js",
   "./quiz-model.js",
   "./learning-progress.js",
   "./learning-store.js",

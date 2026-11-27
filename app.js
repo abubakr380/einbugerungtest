@@ -6,6 +6,7 @@ import { dueQuestions, remainingDays, studyStreak } from "./learning-progress.js
 import { deviceCredentials, isNative, listenToDevice, readGerman, scheduleStudyReminder, stopSpeech } from "./platform.js";
 import { bindProfile, renderProfile } from "./profile-ui.js";
 import { GLOSSARY, dailyPlan, searchQuestions } from "./study-model.js";
+import { bindLanguage, errorText, language, locale, plural, t } from "./i18n.js";
 
 const CATEGORY_ORDER = [
   "History",
@@ -22,22 +23,30 @@ const CATEGORY_ORDER = [
   "Others"
 ];
 
-const CATEGORY_META = {
-  "History": { label: "Geschichte", icon: "landmark", color: "#a980ff" },
-  "Geography": { label: "Geografie", icon: "globe", color: "#5cb8ee" },
-  "Law": { label: "Recht", icon: "scale", color: "#4ad9e8" },
-  "State": { label: "Staat", icon: "parliament", color: "#68aaff" },
-  "Democracy & Politics": { label: "Demokratie & Politik", icon: "parliament", color: "#68aaff" },
-  "Rights & Freedoms": { label: "Rechte & Freiheiten", icon: "shield", color: "#45d79a" },
-  "Constitution": { label: "Grundgesetz", icon: "document", color: "#ffad63" },
-  "Federal System": { label: "Föderales System", icon: "network", color: "#8e9dff" },
-  "Elections": { label: "Wahlen", icon: "check-square", color: "#59d5bd" },
-  "Education & Religion": { label: "Bildung & Religion", icon: "book", color: "#dc8aff" },
-  "Economy & Employment": { label: "Wirtschaft & Arbeit", icon: "briefcase", color: "#f1b45f" },
-  "Others": { label: "Sonstiges", icon: "layers", color: "#94a3b8" },
-  "General": { label: "Sonstiges", icon: "layers", color: "#94a3b8" },
-  "History & Geography": { label: "Geschichte & Geografie", icon: "landmark", color: "#a980ff" },
-  "Law & Governance": { label: "Recht & Staat", icon: "scale", color: "#4ad9e8" }
+const CATEGORY_ICONS = {
+  History: "landmark",
+  Geography: "globe",
+  Law: "scale",
+  State: "parliament",
+  "Democracy & Politics": "parliament",
+  "Rights & Freedoms": "shield",
+  Constitution: "document",
+  "Federal System": "network",
+  Elections: "check-square",
+  "Education & Religion": "book",
+  "Economy & Employment": "briefcase",
+  Others: "layers"
+};
+
+const ENGLISH_STATES = {
+  BY: "Bavaria",
+  HE: "Hesse",
+  NI: "Lower Saxony",
+  NW: "North Rhine-Westphalia",
+  RP: "Rhineland-Palatinate",
+  SN: "Saxony",
+  ST: "Saxony-Anhalt",
+  TH: "Thuringia"
 };
 
 const LEGACY_CATEGORY_GROUPS = {
@@ -55,14 +64,11 @@ const ICONS = {
   document: '<path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5M9 12h6m-6 4h6"/>',
   network: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7v4M5 16v-3h14v3"/>',
   "check-square": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m7 12 3 3 7-8"/>',
-  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a3 3 0 0 1 3 3v14a3.5 3.5 0 0 0-3.5-3.5H4V5.5Z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H14v17a3.5 3.5 0 0 1 3.5-3.5H20v-11Z"/>',
+  book: '<use href="#icon-book"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>',
-  newspaper: '<path d="M5 4h14v16H5a2 2 0 0 1-2-2V6"/><path d="M8 8h7M8 12h8M8 16h5"/>',
-  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5"/>',
-  arrow: '<path d="m9 5 7 7-7 7"/>',
+  arrow: '<use href="#icon-chevron"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
-  x: '<path d="m6 6 12 12M18 6 6 18"/>',
-  clipboard: '<path d="M8 3h8v3H8zM6 5h12a2 2 0 0 1 2 2v14H4V7a2 2 0 0 1 2-2Z"/><path d="m8 13 3 3 5-6"/>'
+  x: '<use href="#icon-close"/>'
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -75,6 +81,8 @@ const availableStates = new Set(QUESTIONS.map(questionState).filter(Boolean));
 const selectedState = () => availableStates.has(state.progress.settings.state) ? state.progress.settings.state : "BE";
 const currentPool = () => studyPool(QUESTIONS, selectedState());
 const answerNumber = question => question.officialNumber ?? question.num;
+const REMINDER_KEY = "eintest_reminder";
+let reminderJob = Promise.resolve();
 
 const state = {
   activeTab: "home",
@@ -87,7 +95,8 @@ const state = {
   deferredInstall: null,
   toastTimer: null,
   themeFilter: "all",
-  catalogueLimit: 24
+  catalogueLimit: 24,
+  syncStatus: { status: "local", message: "" }
 };
 
 const progressStore = new LearningStore({
@@ -95,7 +104,10 @@ const progressStore = new LearningStore({
   api: SYNC_API,
   credentials: deviceCredentials,
   onChange: () => { state.progress = progressStore.summary(); renderAll(); },
-  onStatus: (status, message) => renderSyncStatus(status, message)
+  onStatus: (status, message) => {
+    state.syncStatus = { status, message };
+    renderSyncStatus();
+  }
 });
 await progressStore.initialize();
 state.progress = progressStore.summary();
@@ -110,9 +122,16 @@ function percentage(part, total) {
   return total ? Math.round((part / total) * 100) : 0;
 }
 
-function categoryLabel(category) {
-  if (category === regionalCategory) return STATES[selectedState()];
-  return CATEGORY_META[category]?.label || category || "Sonstiges";
+function regionLabel(code) {
+  return (language === "en" && ENGLISH_STATES[code]) || STATES[code] || "";
+}
+
+function categoryLabel(category, region = selectedState()) {
+  if ([regionalCategory, "Berlin (Bundesland)"].includes(category)) return regionLabel(region);
+  if (Object.hasOwn(CATEGORY_ICONS, category) || Object.hasOwn(LEGACY_CATEGORY_GROUPS, category)) {
+    return t(`category.${category}`);
+  }
+  return t("category.Others");
 }
 
 function orderedCategories() {
@@ -140,8 +159,10 @@ function showToast(message) {
   state.toastTimer = setTimeout(() => { toast.hidden = true; }, 2800);
 }
 
+function showError(error) { showToast(errorText(error)); }
+
 function switchTab(tab, updateHash = true) {
-  if (!["home", "practice", "catalogue", "stats"].includes(tab)) tab = "home";
+  if (!["home", "practice", "catalogue", "stats", "settings"].includes(tab)) tab = "home";
   state.activeTab = tab;
   $$(".tab-view").forEach((view) => {
     const active = view.dataset.view === tab;
@@ -153,119 +174,139 @@ function switchTab(tab, updateHash = true) {
     button.classList.toggle("is-active", active);
     active ? button.setAttribute("aria-current", "page") : button.removeAttribute("aria-current");
   });
+  if (tab === "settings") $("#open-settings").setAttribute("aria-current", "page");
+  else $("#open-settings").removeAttribute("aria-current");
   if (updateHash && location.hash !== `#${tab}`) history.replaceState(null, "", `#${tab}`);
   if (tab === "practice") renderPractice();
   if (tab === "catalogue") renderCatalogue();
   if (tab === "stats") renderStats();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0 });
+}
+
+function renderRegions() {
+  const options = Object.keys(STATES).filter(code => availableStates.has(code));
+  const select = $("#state-select");
+  select.replaceChildren(...options.map(code => new Option(regionLabel(code), code)));
+  select.value = selectedState();
 }
 
 function renderHome() {
   const pool = currentPool();
   const mastered = pool.filter(question => state.progress.mastered.has(question.num)).length;
   const remaining = pool.length - mastered;
-  const accuracy = getAccuracy();
   const weakCount = pool.filter(question => state.progress.weak.has(question.num)).length;
-  $("#home-mastered").textContent = mastered;
-  $("#home-remaining").textContent = remaining;
-  $("#home-accuracy").textContent = `${accuracy}%`;
-  $("#header-mastered").textContent = mastered;
-  $("#weak-count").textContent = weakCount;
-  $("#unmastered-count").textContent = remaining;
-  $("#all-progress-fill").style.width = `${percentage(mastered, pool.length)}%`;
-  $("#mini-ring-fill").parentElement.style.setProperty("--ring-angle", `${percentage(mastered, pool.length) * 3.6}deg`);
-  $("#brand-state").textContent = STATES[selectedState()];
-  $("#exam-region").textContent = STATES[selectedState()];
+  for (const prefix of ["home", "stats"]) {
+    $(`#${prefix}-mastered`).textContent = mastered;
+    $(`#${prefix}-mastery-total`).textContent = `/ ${pool.length}`;
+    const meter = $(`#${prefix}-mastery-bar`);
+    meter.max = pool.length;
+    meter.value = mastered;
+  }
+  $("#weak-count").textContent = plural("questions", weakCount);
+  $("#unmastered-count").textContent = plural("home.questionsLeft", remaining);
+  const region = regionLabel(selectedState());
+  $("#brand-state").textContent = region;
+  $("#open-state").setAttribute("aria-label", `${t("settings.chooseState")} · ${region}`);
+  $("#exam-region").textContent = t("home.examRegion", { state: region });
   $("#state-select").value = selectedState();
+
+  const latest = state.progress.examHistory.find(exam => exam.state === selectedState());
+  $("#home-last-exam").textContent = latest ? t("progress.examScore", { correct: latest.score, total: latest.total }) : t("home.noExam");
+  const badge = $("#home-exam-status");
+  badge.hidden = !latest;
+  if (latest) {
+    badge.textContent = t(latest.passed ? "progress.passed" : "progress.failed");
+    badge.classList.toggle("failed", !latest.passed);
+  }
 }
 
 function renderPractice() {
   const pool = currentPool();
   const mastered = pool.filter(question => state.progress.mastered.has(question.num)).length;
-  $("#theme-summary").textContent = `${mastered} von ${pool.length} Fragen gemeistert · ${percentage(mastered, pool.length)}%`;
+  $("#theme-summary").textContent = t("topics.mastered", { mastered, total: pool.length, percent: percentage(mastered, pool.length) });
   const regional = questionsForCategory(regionalCategory);
   const regionalMastered = regional.filter(question => state.progress.mastered.has(question.num)).length;
-  $("#regional-name").textContent = STATES[selectedState()];
+  $("#regional-name").textContent = regionLabel(selectedState());
   $("#berlin-category-count").textContent = `${regionalMastered} / ${regional.length}`;
   $("#berlin-category-fill").style.width = `${percentage(regionalMastered, regional.length)}%`;
-  $("#berlin-category-fill").style.setProperty("--progress-color", "#ff6f7b");
   $("#berlin-category-card").disabled = state.themeFilter === "unmastered" && regionalMastered === regional.length;
 
   $("#category-list").innerHTML = orderedCategories().map((category) => {
-    const meta = CATEGORY_META[category] || CATEGORY_META.Others;
     const questions = questionsForCategory(category);
     const mastered = questions.filter((question) => state.progress.mastered.has(question.num)).length;
     const progress = percentage(mastered, questions.length);
     return `
       <button class="category-card" type="button" data-category="${escapeHTML(category)}" ${state.themeFilter === "unmastered" && mastered === questions.length ? "disabled" : ""}>
-        <span class="mode-icon" style="--category-color:${meta.color};color:${meta.color};background:color-mix(in srgb, ${meta.color} 13%, transparent);border-color:color-mix(in srgb, ${meta.color} 19%, transparent)">${svgIcon(meta.icon)}</span>
-        <span>
-          <span class="category-line"><strong>${escapeHTML(meta.label || category)}</strong><small>${progress}%</small></span>
-          <small class="theme-detail">${mastered} / ${questions.length} gemeistert · ${questions.length - mastered} offen</small>
-          <em style="--progress-color:${meta.color}"><i style="width:${progress}%"></i></em>
+        <span class="mode-icon">${svgIcon(CATEGORY_ICONS[category])}</span>
+        <span class="category-copy">
+          <span class="category-line"><strong>${escapeHTML(categoryLabel(category))}</strong><small>${progress}%</small></span>
+          <small class="theme-detail">${t("topics.detail", { mastered, total: questions.length })}</small>
+          <span class="meter" aria-hidden="true"><i style="width:${progress}%"></i></span>
         </span>
-        <span class="mode-arrow">${svgIcon("arrow")}</span>
+        <span class="row-arrow">${svgIcon("arrow")}</span>
       </button>`;
   }).join("");
 }
 
 function renderStats() {
-  const { totals, streaks, settings } = state.progress;
+  const { totals, streaks } = state.progress;
   const examHistory = state.progress.examHistory.filter(exam => exam.state === selectedState());
-  const accuracy = getAccuracy();
-  $("#stats-accuracy").textContent = `${accuracy}%`;
-  $("#stats-ring-value").style.strokeDashoffset = String(100 - accuracy);
+  $("#stats-accuracy").textContent = `${getAccuracy()}%`;
   $("#stats-answered").textContent = totals.answered;
   $("#stats-correct").textContent = totals.correct;
   $("#stats-wrong").textContent = totals.wrong;
-  $("#stats-mastered").textContent = $("#home-mastered").textContent;
   $("#current-streak").textContent = streaks.current;
   $("#best-streak").textContent = streaks.best;
-  $("#history-count").textContent = `${examHistory.length} ${examHistory.length === 1 ? "Versuch" : "Versuche"}`;
-
-  let message = "Beantworte deine erste Frage, um deine Statistik zu starten.";
-  if (totals.answered && accuracy < 60) message = "Deine Fehler zeigen dir genau, was du als Nächstes üben solltest.";
-  if (accuracy >= 60) message = "Gute Basis — wiederhole jetzt gezielt deine Schwachstellen.";
-  if (accuracy >= 80) message = "Sehr solide. Mit regelmäßigen Probeprüfungen hältst du dein Niveau.";
-  $("#accuracy-message").textContent = message;
-  $("#study-streak").textContent = studyStreak(progressStore.doc.days);
-  if (document.activeElement !== $("#exam-date")) $("#exam-date").value = settings.examDate;
-  if (document.activeElement !== $("#daily-goal")) $("#daily-goal").value = settings.goal;
+  $("#history-count").textContent = plural("progress.attempts", examHistory.length);
+  $("#study-streak").textContent = plural("progress.studyDays", studyStreak(progressStore.doc.days));
   renderThemeStats();
 
   const history = $("#exam-history");
   if (!examHistory.length) {
-    history.innerHTML = '<div class="history-empty">Noch keine Probeprüfung abgeschlossen.</div>';
+    history.innerHTML = `<p class="empty-message">${t("progress.noHistory")}</p>`;
     return;
   }
+  const formatDate = new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric" });
   history.innerHTML = examHistory.slice(0, 8).map((exam) => {
-    const date = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(exam.date));
+    const date = formatDate.format(new Date(exam.date));
     return `
       <div class="history-item">
-        <span class="history-icon">${svgIcon("clipboard")}</span>
-        <span><strong>${exam.score} / ${exam.total} richtig</strong><small>${escapeHTML(date)} · ${exam.type === "strict" ? "Prüfungsmodus" : "Geführte Übung"}</small></span>
-        <span class="status-badge${exam.passed ? "" : " failed"}">${exam.passed ? "BESTANDEN" : "NICHT BESTANDEN"}</span>
+        <span><strong>${t("progress.examScore", { correct: exam.score, total: exam.total })}</strong><small>${escapeHTML(date)} · ${t(exam.type === "strict" ? "progress.examMode" : "progress.guidedMode")}</small></span>
+        <span class="status-badge${exam.passed ? "" : " failed"}">${t(exam.passed ? "progress.passed" : "progress.failed")}</span>
       </div>`;
   }).join("");
 }
 
-function renderAll() {
+function renderAll({ updatePlan = true } = {}) {
   renderHome();
   renderPractice();
   renderStats();
   renderDaily();
   renderCatalogue();
+  if (updatePlan) {
+    const { settings } = state.progress;
+    if (document.activeElement !== $("#exam-date")) $("#exam-date").value = settings.examDate;
+    if (document.activeElement !== $("#daily-goal")) $("#daily-goal").value = settings.goal;
+  }
   renderProfile(progressStore);
+  renderSyncStatus();
 }
 
 function dailyQuestions(pool) { return dailyPlan(pool, state.progress).questions; }
 
 function renderDaily() {
   const { questions, due, studied, remaining } = dailyPlan(currentPool(), state.progress);
+  const count = questions.length;
+  const reviewCount = Math.min(due, count);
+  const newCount = count - reviewCount;
   const days = remainingDays(state.progress.settings.examDate);
-  const calendar = days === null ? "" : days < 0 ? " · Prüfungstermin vergangen" : days === 0 ? " · Prüfung heute" : ` · ${days} Tage bis zur Prüfung`;
-  const progress = remaining === 0 ? "Tagesziel erreicht" : `${studied} von ${state.progress.settings.goal} Fragen für heute`;
-  $("#daily-description").textContent = `${progress} · ${due} fällig${calendar}`;
+  const calendar = days === null ? "" : days < 0 ? t("daily.examPast") : days === 0 ? t("daily.examToday") : plural("daily.daysToExam", days);
+  const details = [reviewCount && t("daily.review", { count: reviewCount }), newCount && plural("daily.new", newCount)].filter(Boolean);
+  $("#daily-title").textContent = remaining === 0 ? t("daily.roundDone") : plural("questions", count);
+  $("#daily-description").textContent = details.join(" · ") || (remaining === 0 ? t("daily.goal", { studied, goal: state.progress.settings.goal }) : t("daily.nothingDue"));
+  $("#daily-plan-note").textContent = [
+    remaining > 0 && t("daily.goal", { studied, goal: state.progress.settings.goal }), calendar
+  ].filter(Boolean).join(" · ");
   $("#start-daily").disabled = questions.length === 0;
 }
 
@@ -273,52 +314,77 @@ function renderCatalogue() {
   if (state.activeTab !== "catalogue") return;
   const topic = $("#catalogue-topic");
   const previous = topic.value;
-  topic.replaceChildren(new Option("Alle Themen", ""), new Option(STATES[selectedState()], regionalCategory),
+  topic.replaceChildren(new Option(t("catalogue.allTopics"), ""), new Option(regionLabel(selectedState()), regionalCategory),
     ...orderedCategories().map(category => new Option(categoryLabel(category), category)));
   topic.value = [...topic.options].some(option => option.value === previous) ? previous : "";
   const found = searchQuestions(currentPool(), state.progress, {
     query: $("#catalogue-query").value, topic: topic.value, status: $("#catalogue-status").value
   });
-  $("#catalogue-count").textContent = `${found.length} ${found.length === 1 ? "Frage" : "Fragen"}`;
+  $("#catalogue-count").textContent = found.length ? plural("questions", found.length) : t("catalogue.empty");
+  $("#catalogue-list").hidden = !found.length;
   $("#catalogue-more").hidden = found.length <= state.catalogueLimit;
   $("#catalogue-list").innerHTML = found.slice(0, state.catalogueLimit).map(question => {
     const id = question.num;
     const saved = state.progress.bookmarks.has(id);
-    return `<article class="catalogue-item glass-card">
+    return `<article class="catalogue-item">
       <button type="button" class="catalogue-open" data-question="${id}">
-        <small>${escapeHTML(answerNumber(question))} · ${escapeHTML(STATES[questionState(question)] || categoryLabel(question.category))}</small>
-        <strong>${escapeHTML(question.question)}</strong>
+        <small>${escapeHTML(answerNumber(question))} · ${escapeHTML(regionLabel(questionState(question)) || categoryLabel(question.category))}</small>
+        <strong lang="de">${escapeHTML(question.question)}</strong>
+        ${language === "en" ? `<small lang="en">${escapeHTML(question.en.question)}</small>` : ""}
       </button>
       <button type="button" class="secondary-button" data-bookmark="${id}" aria-pressed="${saved}"
-        aria-label="Frage ${escapeHTML(answerNumber(question))} merken">${saved ? "Gemerkt" : "Merken"}</button>
+        aria-label="${escapeHTML(t("study.bookmarkLabel", { number: answerNumber(question) }))}">${t(saved ? "study.saved" : "study.bookmark")}</button>
     </article>`;
   }).join("");
 }
 
 function questionReport(question) {
-  const subject = encodeURIComponent(`Fragenhinweis · ${answerNumber(question)}`);
-  const body = encodeURIComponent(`App-ID: ${question.num}\nBAMF-Nummer: ${answerNumber(question)}\nKatalog: ${question.catalogueVersion ?? "07.05.2025"}\n\nHinweis:\n`);
+  const subject = encodeURIComponent(t("study.reportSubject", { number: answerNumber(question) }));
+  const body = encodeURIComponent(t("study.reportBody", {
+    id: question.num, number: answerNumber(question), version: question.catalogueVersion ?? "07.05.2025"
+  }));
   return `https://github.com/abubakr380/einbugerungtest/issues/new?title=${subject}&body=${body}`;
 }
 
-function glossaryLinks(text) {
+function glossaryLinks(text = "") {
   const terms = Object.entries(GLOSSARY).filter(([term]) => text.toLowerCase().includes(term.toLowerCase())).slice(0, 3);
-  return terms.map(([term, definition]) => `<details class="word-help"><summary>${escapeHTML(term)}</summary><p>${escapeHTML(definition)}</p></details>`).join("");
+  return terms.map(([term, definitions]) =>
+    `<details class="word-help"><summary lang="de">${escapeHTML(term)}</summary><p>${escapeHTML(definitions[language])}</p></details>`).join("");
+}
+
+function renderGlossary() {
+  $("#glossary-list").innerHTML = Object.entries(GLOSSARY)
+    .map(([term, definitions]) => `<dt lang="de">${escapeHTML(term)}</dt><dd>${escapeHTML(definitions[language])}</dd>`).join("");
 }
 
 async function speakQuestion(question) {
   if (!question) return;
   try {
     if (!await readGerman([question.question, question.imageAlt, ...OPTION_KEYS.map(key => question[key])].filter(Boolean).join(" "))) {
-      showToast("Auf diesem Gerät ist keine deutsche Vorlesestimme verfügbar.");
+      showToast(t("study.noVoice"));
     }
-  } catch { showToast("Vorlesen ist auf diesem Gerät gerade nicht verfügbar."); }
+  } catch { showToast(t("study.voiceFailed")); }
+}
+
+function updateStudyReminder(time) {
+  const pending = reminderJob.then(async () => {
+    const userChange = time !== undefined;
+    const scheduledTime = userChange ? time : localStorage.getItem(REMINDER_KEY);
+    if (!userChange && !scheduledTime) return false;
+    const updated = await scheduleStudyReminder(scheduledTime, {
+      title: t("settings.reminderTitle"), body: t("settings.reminderBody")
+    }, userChange);
+    if (updated && userChange) localStorage.setItem(REMINDER_KEY, time);
+    return updated;
+  });
+  reminderJob = pending.catch(() => {});
+  return pending;
 }
 
 function bindStudy() {
   $("#state-select").addEventListener("change", async event => {
     try { await progressStore.preferences({ state: event.target.value }); }
-    catch (error) { showToast(error.message); renderHome(); }
+    catch (error) { showError(error); renderHome(); }
   });
   const refreshCatalogue = () => { state.catalogueLimit = 24; renderCatalogue(); };
   $("#catalogue-query").addEventListener("input", refreshCatalogue);
@@ -331,12 +397,10 @@ function bindStudy() {
     if (button?.dataset.bookmark) {
       const id = button.dataset.bookmark;
       try { await progressStore.bookmark(id); }
-      catch (error) { showToast(error.message); }
+      catch (error) { showError(error); }
       ($(`[data-bookmark="${id}"]`) ?? $("#catalogue-status")).focus();
     }
   });
-  $("#glossary-list").innerHTML = Object.entries(GLOSSARY)
-    .map(([term, definition]) => `<dt>${escapeHTML(term)}</dt><dd>${escapeHTML(definition)}</dd>`).join("");
   $("#quiz-bookmark").addEventListener("click", async () => {
     const quiz = state.quiz;
     if (!quiz || quiz.mode === "strict") return;
@@ -345,8 +409,8 @@ function bindStudy() {
       await progressStore.bookmark(question.num);
       const saved = state.progress.bookmarks.has(question.num);
       $("#quiz-bookmark").setAttribute("aria-pressed", String(saved));
-      $("#quiz-bookmark").textContent = saved ? "Gemerkt" : "Merken";
-    } catch (error) { showToast(error.message); }
+      $("#quiz-bookmark").textContent = t(saved ? "study.saved" : "study.bookmark");
+    } catch (error) { showError(error); }
   });
   $("#quiz-speak").addEventListener("click", () => {
     if (state.quiz && state.quiz.mode !== "strict") void speakQuestion(state.quiz.questions[state.quiz.index]);
@@ -359,21 +423,20 @@ function bindStudy() {
     event.preventDefault();
     try {
       await progressStore.preferences({ examDate: $("#exam-date").value, goal: Number($("#daily-goal").value) });
-      showToast("Lernplan gespeichert.");
-    } catch (error) { showToast(error.message); }
+      showToast(t("settings.planSaved"));
+    } catch (error) { showError(error); }
   });
   if (!isNative) return;
   $("#reminder-form").hidden = false;
-  try { $("#reminder-time").value = localStorage.getItem("eintest_reminder") || ""; }
+  try { $("#reminder-time").value = localStorage.getItem(REMINDER_KEY) || ""; }
   catch { /* Reminders remain optional. */ }
   const setReminder = async time => {
     try {
-      const available = await scheduleStudyReminder(time);
-      if (!available) { showToast("Benachrichtigungen sind in den Geräteeinstellungen deaktiviert."); return; }
-      localStorage.setItem("eintest_reminder", time);
+      const available = await updateStudyReminder(time);
+      if (!available) { showToast(t("settings.notificationsOff")); return; }
       $("#reminder-time").value = time;
-      showToast(time ? "Erinnerung gespeichert." : "Erinnerung ausgeschaltet.");
-    } catch (error) { showToast(error.message); }
+      showToast(t(time ? "settings.reminderSaved" : "settings.reminderOff"));
+    } catch (error) { showError(error); }
   };
   $("#reminder-form").addEventListener("submit", event => {
     event.preventDefault();
@@ -398,36 +461,33 @@ function selectQuestions(mode, category) {
   return shuffle(pool);
 }
 
-function modeLabel(mode, category) {
-  if (mode === "strict") return "Probeprüfung";
-  if (mode === "mock") return "Geführte Probeprüfung";
-  if (mode === "daily") return "Tagesplan";
-  if (mode === "single") return "Fragenkatalog";
-  if (mode === "weak") return "Schwachstellen";
-  if (mode === "unmastered") return "Nicht gemeistert";
-  if (mode === "category") return categoryLabel(category);
-  return "Alle Fragen";
+function modeLabel({ mode, category, state: region }) {
+  if (mode === "category") return categoryLabel(category, region);
+  const keys = {
+    strict: "mode.exam", mock: "mode.guided", daily: "mode.daily", single: "catalogue.title",
+    weak: "mode.mistakes", unmastered: "mode.unmastered", all: "mode.all"
+  };
+  return t(keys[mode] ?? "mode.all");
 }
 
 function startQuiz(mode, category = null, restored = null) {
   const questions = restored?.questions ?? selectQuestions(mode, category);
   if (!questions.length) {
-    const message = mode === "weak"
-      ? "Noch keine Schwachstellen — falsch beantwortete Fragen erscheinen hier."
-      : "Großartig: In diesem Modus gibt es aktuell keine offenen Fragen.";
-    showToast(message);
+    showToast(t(mode === "weak" ? "mode.noMistakes" : "mode.noOpen"));
     return;
   }
 
   stopTimer();
-  try { state.translation = localStorage.getItem("eintest_translation") === "true"; } catch { state.translation = false; }
+  try {
+    const preference = localStorage.getItem("eintest_translation");
+    state.translation = preference === null ? language === "en" : preference === "true";
+  } catch { state.translation = language === "en"; }
   state.lastRun = { mode: mode === "mock" ? "strict" : mode, category };
   const startedAt = restored?.startedAt ?? Date.now();
   const exam = mode === "mock" || mode === "strict";
   state.quiz = {
     mode,
     category,
-    label: modeLabel(mode, category),
     state: restored?.state ?? selectedState(),
     scope: progressStore.scope,
     generation: progressStore.doc.generation,
@@ -454,9 +514,7 @@ function startQuiz(mode, category = null, restored = null) {
   $("#results-overlay").hidden = true;
   document.body.classList.add("overlay-open");
   $("#app").inert = true;
-  $("#translation-toggle").setAttribute("aria-pressed", String(state.translation));
-  $("#quiz-overlay").classList.toggle("translation-visible", state.translation && mode !== "strict");
-  $("#translation-toggle").hidden = mode === "strict";
+  renderTranslation();
   $("#exam-tools").hidden = mode !== "strict";
   $("#study-actions").hidden = mode === "strict";
   $("#exam-overview").open = false;
@@ -483,7 +541,7 @@ function tickTimer() {
   updateTimerDisplay();
   if (state.quiz.remainingSeconds === 0) {
     stopTimer();
-    showToast("Die Prüfungszeit ist abgelaufen.");
+    showToast(t("exam.timedOut"));
     if ($("#confirm-dialog").open) $("#confirm-dialog").close();
     void finishQuiz(true);
   }
@@ -502,7 +560,7 @@ function stopTimer() {
   if (state.quiz) state.quiz.timerId = null;
 }
 
-function renderQuestion() {
+function renderQuestion({ scroll = true } = {}) {
   const quiz = state.quiz;
   if (!quiz) return;
   const question = quiz.questions[quiz.index];
@@ -512,11 +570,11 @@ function renderQuestion() {
   quiz.locked = false;
   quiz.selected = null;
 
-  $("#quiz-progress-text").textContent = `${current} / ${quiz.questions.length}`;
-  $("#quiz-mode-badge").textContent = quiz.label;
+  $("#quiz-progress-text").textContent = t("common.score", { correct: current, total: quiz.questions.length });
+  $("#quiz-mode-badge").textContent = modeLabel(quiz);
   $("#quiz-progress-fill").style.width = `${progress}%`;
-  $("#question-number").textContent = `FRAGE ${answerNumber(question)}`;
-  $("#question-category").textContent = STATES[questionState(question)] || categoryLabel(question.category);
+  $("#question-number").textContent = t("quiz.question", { number: answerNumber(question) });
+  $("#question-category").textContent = regionLabel(questionState(question)) || categoryLabel(question.category);
   $("#quiz-question").textContent = question.question;
   $("#question-translation").hidden = strict;
   $("#question-translation p").textContent = strict ? "" : question.en.question;
@@ -527,7 +585,8 @@ function renderQuestion() {
   credit.textContent = question.imageCredit || "";
   if (question.image) {
     image.src = question.image;
-    image.alt = question.imageAlt || "Abbildung mit nummerierten Antwortmöglichkeiten.";
+    image.alt = question.imageAlt || t("quiz.imageAlt");
+    image.lang = question.imageAlt ? "de" : language;
     image.hidden = false;
   } else {
     image.hidden = true;
@@ -537,17 +596,18 @@ function renderQuestion() {
   $("#quiz-options").innerHTML = OPTION_KEYS.map((key) => `
     <button class="option-button" type="button" data-option="${key}">
       <span class="option-letter">${key.toUpperCase()}</span>
-      <span class="option-text"><span>${escapeHTML(question[key])}</span>${strict ? "" :
+      <span class="option-text"><span lang="de">${escapeHTML(question[key])}</span>${strict ? "" :
         `<small class="option-translation" lang="en">${escapeHTML(question.en[key])}</small>`}</span>
-      <span class="option-status" aria-hidden="true"></span>
+      <span class="option-status"></span>
     </button>`).join("");
   $("#feedback-panel").hidden = true;
   $("#feedback-panel").classList.remove("is-correct", "is-wrong");
   $("#previous-question").disabled = quiz.index === 0;
   $("#next-question").disabled = !strict || (quiz.submittedAt && quiz.finishing);
-  $("#next-question").firstChild.textContent = quiz.index === quiz.questions.length - 1 ? (strict ? "Abgeben" : "Auswertung") : "Weiter";
-  $("#quiz-bookmark").setAttribute("aria-pressed", String(state.progress.bookmarks.has(question.num)));
-  $("#quiz-bookmark").textContent = state.progress.bookmarks.has(question.num) ? "Gemerkt" : "Merken";
+  $("#next-question span").textContent = t(quiz.index === quiz.questions.length - 1 ? (strict ? "exam.submitAction" : "results.show") : "quiz.next");
+  const saved = state.progress.bookmarks.has(question.num);
+  $("#quiz-bookmark").setAttribute("aria-pressed", String(saved));
+  $("#quiz-bookmark").textContent = t(saved ? "study.saved" : "study.bookmark");
   const previous = strict ? null : quiz.answers[quiz.index];
   if (previous) {
     quiz.locked = true;
@@ -555,17 +615,16 @@ function renderQuestion() {
     renderAnswer(previous.question, previous.selected, previous.correct, false);
   }
   if (strict) renderExamControls(quiz);
-  $(".quiz-main")?.scrollTo?.({ top: 0 });
-  $("#quiz-overlay").scrollTo({ top: 0, behavior: "smooth" });
+  if (scroll) $(".quiz-main").scrollTop = 0;
 }
 
 function renderExamControls(quiz) {
   const id = quiz.questions[quiz.index].num;
   const flagged = quiz.flags.has(id);
   $("#exam-flag").setAttribute("aria-pressed", String(flagged));
-  $("#exam-flag").textContent = flagged ? "Markierung entfernen" : "Frage markieren";
+  $("#exam-flag").textContent = t(flagged ? "exam.unflag" : "exam.flag");
   $("#exam-flag").disabled = Boolean(quiz.submittedAt);
-  $("#exam-submit").textContent = quiz.submittedAt ? "Ergebnis speichern" : "Prüfung abgeben";
+  $("#exam-submit").textContent = t(quiz.submittedAt ? "exam.saveResult" : "exam.submit");
   $$("#quiz-options button").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.option === quiz.choices[id]));
     button.disabled = Boolean(quiz.submittedAt);
@@ -574,12 +633,16 @@ function renderExamControls(quiz) {
     const number = quiz.questions[index].num;
     const answered = Boolean(quiz.choices[number]);
     const marked = quiz.flags.has(number);
-    button.setAttribute("aria-label", `Frage ${index + 1}, ${answered ? "beantwortet" : "offen"}${marked ? ", markiert" : ""}`);
+    button.setAttribute("aria-label", t("exam.item", {
+      number: index + 1, status: t(answered ? "exam.answered" : "exam.open"), marked: marked ? t("exam.marked") : ""
+    }));
     button.setAttribute("aria-current", index === quiz.index ? "step" : "false");
     button.classList.toggle("answered", answered);
     button.classList.toggle("marked", marked);
   });
-  $("#exam-overview-label").textContent = `Übersicht · ${Object.keys(quiz.choices).length} von 33 beantwortet`;
+  $("#exam-overview-label").textContent = t("exam.overviewCount", {
+    answered: Object.keys(quiz.choices).length, total: quiz.questions.length
+  });
 }
 
 async function answerQuestion(selected) {
@@ -601,7 +664,7 @@ async function answerQuestion(selected) {
   saveQuizSession();
   renderAnswer(question, selected, correct);
   try { await progressStore.answer(question.num, correct, quiz); }
-  catch (error) { showToast(error.message); }
+  catch (error) { showError(error); }
 }
 
 function renderAnswer(question, selected, correct, scroll = true) {
@@ -610,10 +673,10 @@ function renderAnswer(question, selected, correct, scroll = true) {
     button.disabled = true;
     if (option === question.solution) {
       button.classList.add("is-correct");
-      $(".option-status", button).innerHTML = svgIcon("check");
+      $(".option-status", button).innerHTML = `${svgIcon("check")}<span class="sr-only">${t("study.correct")}</span>`;
     } else if (option === selected) {
       button.classList.add("is-wrong");
-      $(".option-status", button).innerHTML = svgIcon("x");
+      $(".option-status", button).innerHTML = `${svgIcon("x")}<span class="sr-only">${t("study.incorrect")}</span>`;
     }
   });
 
@@ -621,7 +684,7 @@ function renderAnswer(question, selected, correct, scroll = true) {
   feedback.hidden = false;
   feedback.classList.add(correct ? "is-correct" : "is-wrong");
   $("#feedback-icon").innerHTML = svgIcon(correct ? "check" : "x");
-  $("#feedback-title").textContent = correct ? "Richtig beantwortet" : "Leider nicht richtig";
+  $("#feedback-title").textContent = t(correct ? "study.feedbackCorrect" : "study.feedbackWrong");
   $("#feedback-context").textContent = question.context;
   $("#feedback-translation p").textContent = question.en.context;
   $("#feedback-source").href = question.source ?? "https://oet.bamf.de/ords/oetut/f?p=514:1";
@@ -666,8 +729,12 @@ function confirmSubmit() {
   if (quiz.submittedAt) { void finishQuiz(quiz.timedOut); return; }
   if (Date.now() >= quiz.deadline) { tickTimer(); return; }
   const open = quiz.questions.length - Object.keys(quiz.choices).length;
-  openConfirm({ title: "Prüfung abgeben?", message: `${open} unbeantwortet · ${quiz.flags.size} markiert. Danach siehst du die Auswertung.`,
-    confirmLabel: "Abgeben", action: () => finishQuiz() });
+  openConfirm({
+    title: t("exam.confirmSubmit"),
+    message: t("exam.submitDetail", { open, marked: quiz.flags.size }),
+    confirmLabel: t("exam.submitAction"),
+    action: () => finishQuiz()
+  });
 }
 
 async function finishQuiz(timedOut = false) {
@@ -706,7 +773,7 @@ async function finishQuiz(timedOut = false) {
       quiz.finishing = false;
       if (quiz.generation !== progressStore.doc.generation) closeOverlays();
       else if (strict) renderExamControls(quiz);
-      showToast(error.message);
+      showError(error);
       return;
     }
   }
@@ -724,33 +791,14 @@ async function finishQuiz(timedOut = false) {
 function renderResults() {
   const result = state.result;
   if (!result) return;
-  const scorePercent = percentage(result.correct, result.total);
-  $("#result-percent").textContent = `${scorePercent}%`;
-  $("#result-score").textContent = `${result.correct} von ${result.total}`;
-  $("#result-ring-value").style.strokeDashoffset = "100";
-  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-    $("#result-ring-value").style.strokeDashoffset = String(100 - scorePercent);
-  }));
-
-  let title = "Weiter üben — du schaffst das!";
-  if (scorePercent >= 50) title = "Guter Fortschritt!";
-  if (scorePercent >= 75) title = "Stark gemacht!";
-  if (scorePercent >= 90) title = "Hervorragend!";
-  if (result.passed !== null) title = result.passed ? "Probeprüfung bestanden" : "Probeprüfung nicht bestanden";
-  $("#results-title").textContent = title;
-
-  const badge = $("#result-badge");
-  if (result.passed !== null) {
-    badge.hidden = false;
-    badge.textContent = result.passed ? "BESTANDEN" : "NICHT BESTANDEN";
-    badge.classList.toggle("failed", !result.passed);
-  } else {
-    badge.hidden = true;
-  }
+  $("#result-score").textContent = t("common.score", { correct: result.correct, total: result.total });
+  $("#results-title").textContent = t(result.passed === null ? "results.practice" : result.passed ? "progress.passed" : "progress.failed");
+  $(".score-hero").classList.toggle("failed", result.passed === false);
+  $("#result-pass-note").hidden = result.passed === null;
 
   const groups = new Map();
   result.answers.forEach((answer) => {
-    const key = STATES[questionState(answer.question)] || answer.question.category;
+    const key = questionState(answer.question) || answer.question.category;
     if (!groups.has(key)) groups.set(key, { correct: 0, total: 0 });
     const group = groups.get(key);
     group.total += 1;
@@ -758,15 +806,18 @@ function renderResults() {
   });
   $("#category-breakdown").innerHTML = [...groups.entries()].map(([category, values]) => {
     const progress = percentage(values.correct, values.total);
-    const color = progress >= 70 ? "#45d79a" : progress >= 45 ? "#68aaff" : "#ff6f7b";
-    return `<div class="breakdown-item"><div><strong>${escapeHTML(categoryLabel(category))}</strong><span>${values.correct} / ${values.total}</span></div><em style="--progress-color:${color}"><i style="width:${progress}%"></i></em></div>`;
+    const title = regionLabel(category) || categoryLabel(category);
+    return `<div class="breakdown-item">
+      <div class="breakdown-line"><strong>${escapeHTML(title)}</strong><small>${values.correct} / ${values.total}</small></div>
+      <span class="meter" aria-hidden="true"><i style="width:${progress}%"></i></span>
+    </div>`;
   }).join("");
 
   const wrong = result.answers.filter(answer => !answer.correct && !answer.unanswered);
   const unanswered = result.answers.filter(answer => answer.unanswered);
   $("#wrong-review-count").textContent = String(wrong.length);
   $("#wrong-review-list").innerHTML = wrong.length ? wrong.map(reviewCard).join("") :
-    '<div class="review-empty">Keine falschen Antworten.</div>';
+    `<p class="empty-message">${t("results.noWrong")}</p>`;
   $("#unanswered-review").hidden = !unanswered.length;
   $("#unanswered-count").textContent = String(unanswered.length);
   $("#unanswered-list").innerHTML = unanswered.map(reviewCard).join("");
@@ -776,18 +827,20 @@ function renderResults() {
 
 function reviewCard({ question, selected }) {
   return `<article class="review-item">
-    <span>FRAGE ${escapeHTML(answerNumber(question))}</span>
-    <h3>${escapeHTML(question.question)}</h3>
-    ${question.image ? `<img loading="lazy" src="${escapeHTML(question.image)}" alt="${escapeHTML(question.imageAlt)}">` : ""}
-    ${question.imageCredit ? `<small class="image-credit">${escapeHTML(question.imageCredit)}</small>` : ""}
-    <div class="review-answer"><small>Deine Antwort</small><strong>${escapeHTML(selected ? question[selected] : "Nicht beantwortet")}</strong></div>
-    <div class="review-answer correct"><small>Richtig</small><strong>${escapeHTML(question[question.solution])}</strong></div>
-    <p>${escapeHTML(question.context)}</p>
-    <details lang="en"><summary>English</summary><p>${escapeHTML(question.en.question)}</p>
-      <p>${escapeHTML(question.en.context)}</p></details>
-    <div class="inline-actions"><button type="button" class="secondary-button" data-speak="${question.num}">Vorlesen</button>
-      ${glossaryLinks(question.context)} <a href="${escapeHTML(question.source ?? "https://oet.bamf.de/ords/oetut/f?p=514:1")}" target="_blank" rel="noopener noreferrer">Quelle</a>
-      <a href="${escapeHTML(questionReport(question))}">Fehler melden</a></div>
+    <small>${escapeHTML(t("quiz.question", { number: answerNumber(question) }))}</small>
+    <h3 lang="de">${escapeHTML(question.question)}</h3>
+    ${question.image ? `<img loading="lazy" src="${escapeHTML(question.image)}" lang="${question.imageAlt ? "de" : language}" alt="${escapeHTML(question.imageAlt || t("quiz.imageAlt"))}">` : ""}
+    ${question.imageCredit ? `<small class="image-credit" lang="de">${escapeHTML(question.imageCredit)}</small>` : ""}
+    <dl>
+      <div class="review-answer"><dt>${t("results.yourAnswer")}</dt><dd${selected ? ' lang="de"' : ""}>${escapeHTML(selected ? question[selected] : t("results.noAnswer"))}</dd></div>
+      <div class="review-answer correct"><dt>${t("results.correctAnswer")}</dt><dd lang="de">${escapeHTML(question[question.solution])}</dd></div>
+    </dl>
+    <p lang="de">${escapeHTML(question.context)}</p>
+    <details><summary>${t("study.englishTranslation")}</summary><p lang="en">${escapeHTML(question.en.question)}</p>
+      <p lang="en">${escapeHTML(question.en.context)}</p></details>
+    <div class="inline-actions"><button type="button" class="text-button" data-speak="${question.num}">${t("study.listen")}</button>
+      ${glossaryLinks(question.context)} <a href="${escapeHTML(question.source ?? "https://oet.bamf.de/ords/oetut/f?p=514:1")}" target="_blank" rel="noopener noreferrer">${t("study.source")}</a>
+      <a href="${escapeHTML(questionReport(question))}">${t("study.report")}</a></div>
   </article>`;
 }
 
@@ -811,33 +864,37 @@ function retryLastRun() {
   if (lastRun) startQuiz(lastRun.mode, lastRun.category);
 }
 
+function renderTranslation() {
+  const visible = state.translation && state.quiz?.mode !== "strict";
+  $("#translation-toggle").setAttribute("aria-pressed", String(visible));
+  $("#translation-toggle span").textContent = t(visible ? "study.hideEnglish" : "study.showEnglish");
+  $("#quiz-overlay").classList.toggle("translation-visible", visible);
+}
+
 function toggleTranslation() {
   if (state.quiz?.mode === "strict") return;
   state.translation = !state.translation;
-  $("#translation-toggle").setAttribute("aria-pressed", String(state.translation));
-  $("#quiz-overlay").classList.toggle("translation-visible", state.translation);
+  renderTranslation();
   try { localStorage.setItem("eintest_translation", String(state.translation)); } catch { /* Translation still works without storage. */ }
 }
 
-function openConfirm({ title, message, confirmLabel, action, reset = false }) {
+function openConfirm({ title, message, confirmLabel, action, destructive = false }) {
   state.dialogAction = action;
   $("#dialog-title").textContent = title;
   $("#dialog-message").textContent = message;
   $("#dialog-confirm").textContent = confirmLabel;
-  $("#dialog-icon").innerHTML = reset
-    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></svg>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>';
+  $("#dialog-confirm").className = destructive ? "danger-button filled" : "primary-button";
   $("#confirm-dialog").showModal();
 }
 
 async function resetProgress() {
   await progressStore.reset();
   clearQuizSession();
-  showToast("Fortschritt zurückgesetzt. Ein vorhandenes Migrationsbackup bleibt erhalten.");
+  showToast(t("settings.resetDone"));
 }
 
 function bindEvents() {
-  bindProfile(progressStore, { showToast, openConfirm });
+  const renderConnectedDevices = bindProfile(progressStore, { showToast, openConfirm });
   bindStudy();
   $$(".tab-button").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.tab)));
   $(".brand").addEventListener("click", (event) => { event.preventDefault(); switchTab("home"); });
@@ -853,10 +910,16 @@ function bindEvents() {
     $$("[data-theme-filter]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     renderPractice();
   });
-  $("#open-themes").addEventListener("click", () => switchTab("practice"));
+  $("#open-progress").addEventListener("click", () => switchTab("stats"));
+  $("#open-settings").addEventListener("click", () => switchTab("settings"));
+  $("#open-state").addEventListener("click", () => {
+    switchTab("settings");
+    $("#state-select").focus();
+  });
   $("#open-profile").addEventListener("click", () => {
-    switchTab("stats");
-    $("#profile-title").scrollIntoView({ behavior: "smooth", block: "start" });
+    switchTab("settings");
+    $("#profile-title").focus();
+    $("#profile-title").scrollIntoView({ block: "start" });
   });
   $("#theme-stats").addEventListener("click", event => {
     const button = event.target.closest('[data-category]');
@@ -890,33 +953,34 @@ function bindEvents() {
   });
   $("#exam-submit").addEventListener("click", confirmSubmit);
   $("#exit-quiz").addEventListener("click", () => openConfirm({
-    title: "Quiz verlassen?",
-    message: state.quiz?.mode === "strict" ? "Diese Probeprüfung wird verworfen." : "Deine Übungsantworten bleiben im Lernfortschritt.",
-    confirmLabel: "Verlassen",
-    action: () => closeOverlays(false)
+    title: t("quiz.confirmExit"),
+    message: t(state.quiz?.mode === "strict" ? "quiz.leaveExam" : "quiz.leavePractice"),
+    confirmLabel: t("quiz.leaveAction"),
+    action: () => closeOverlays(false),
+    destructive: state.quiz?.mode === "strict"
   }));
   $("#close-results").addEventListener("click", () => closeOverlays(false));
   $("#back-home").addEventListener("click", () => closeOverlays(true));
   $("#try-again").addEventListener("click", retryLastRun);
   $("#reset-progress").addEventListener("click", () => openConfirm({
-    title: "Fortschritt zurücksetzen?",
-    message: "Lernfortschritt, Lesezeichen und Prüfungsergebnisse werden zurückgesetzt. Ein verbundenes Cloud-Profil übernimmt die Änderung.",
-    confirmLabel: "Zurücksetzen",
+    title: t("settings.confirmReset"),
+    message: t("settings.resetDetail"),
+    confirmLabel: t("settings.resetAction"),
     action: resetProgress,
-    reset: true
+    destructive: true
   }));
   $("#dialog-cancel").addEventListener("click", () => $("#confirm-dialog").close());
   $("#dialog-confirm").addEventListener("click", () => {
     const action = state.dialogAction;
     state.dialogAction = null;
     $("#confirm-dialog").close();
-    Promise.resolve().then(() => action?.()).catch(error => showToast(error.message));
+    Promise.resolve().then(() => action?.()).catch(showError);
   });
   $("#confirm-dialog").addEventListener("cancel", () => { state.dialogAction = null; });
   window.addEventListener("hashchange", () => {
     if (!state.quiz && !state.result) switchTab(location.hash.slice(1), false);
   });
-  if (isNative) return;
+  if (isNative) return renderConnectedDevices;
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     state.deferredInstall = event;
@@ -932,8 +996,9 @@ function bindEvents() {
   window.addEventListener("appinstalled", () => {
     state.deferredInstall = null;
     $("#install-button").classList.add("is-hidden");
-    showToast("EinTest wurde installiert.");
+    showToast(t("app.installed"));
   });
+  return renderConnectedDevices;
 }
 
 function renderThemeStats() {
@@ -942,14 +1007,17 @@ function renderThemeStats() {
     const pool = questionsForCategory(category);
     const mastered = pool.filter(q => state.progress.mastered.has(q.num)).length;
     const value = percentage(mastered, pool.length);
-    return `<button type="button" class="breakdown-item theme-stat" data-category="${escapeHTML(category)}"><span class="theme-stat-line"><strong>${escapeHTML(category === "Berlin (Bundesland)" ? "Berlin" : categoryLabel(category))}</strong><span>${mastered} / ${pool.length} · ${value}%</span></span><em><i style="width:${value}%"></i></em></button>`;
+    return `<button type="button" class="breakdown-item theme-stat" data-category="${escapeHTML(category)}">
+      <span class="breakdown-line"><strong>${escapeHTML(categoryLabel(category))}</strong><small>${mastered} / ${pool.length}</small></span>
+      <span class="meter" aria-hidden="true"><i style="width:${value}%"></i></span>
+    </button>`;
   }).join("");
 }
 
-function renderSyncStatus(status, message = '') {
-  const labels = { local: "Nur auf diesem Gerät gespeichert", pending: "Änderungen warten auf Synchronisierung", syncing: "Wird synchronisiert …",
-    synced: "Mit der Cloud synchronisiert", error: "Offline · Änderungen bleiben lokal gespeichert", disconnected: "Dieses Gerät ist nicht mehr mit der Cloud verbunden." };
-  $("#sync-status").textContent = message || labels[status];
+function renderSyncStatus() {
+  const { status, message } = state.syncStatus;
+  const key = `sync.${status}`;
+  $("#sync-status").textContent = message ? errorText(message, key) : t(key);
   $("#sync-status").dataset.status = status;
 }
 
@@ -996,7 +1064,7 @@ function restoreQuizSession() {
     const draft = readQuizDraft(saved, QUESTIONS, progressStore.doc.generation);
     if (draft) {
       startQuiz(draft.mode, draft.category, draft);
-      if (!draft.submittedAt) showToast("Deine letzte Runde wurde wiederhergestellt.");
+      if (!draft.submittedAt) showToast(t("quiz.restored"));
     }
   } catch { /* Ignore invalid session data, preserve learning progress. */ }
 }
@@ -1037,15 +1105,28 @@ function setupDeviceSupport() {
 }
 
 function init() {
-  const states = Object.entries(STATES).filter(([code]) => availableStates.has(code));
-  $("#state-select").replaceChildren(...states.map(([code, label]) => new Option(label, code)));
-  bindEvents();
+  const renderConnectedDevices = bindEvents();
+  bindLanguage(() => {
+    renderRegions();
+    renderGlossary();
+    renderAll({ updatePlan: false });
+    renderConnectedDevices();
+    if (state.quiz) {
+      renderTranslation();
+      renderQuestion({ scroll: false });
+    }
+    if (state.result) renderResults();
+    $("#toast").hidden = true;
+    if (isNative) void updateStudyReminder().catch(showError);
+  });
+  renderRegions();
+  renderGlossary();
+  if (progressStore.storageError) state.syncStatus = { status: "error", message: progressStore.storageError };
   renderAll();
   const initialTab = location.hash.slice(1);
   switchTab(initialTab, false);
   registerServiceWorker();
   setupDeviceSupport();
-  renderSyncStatus(progressStore.storageError ? 'error' : 'local', progressStore.storageError);
   restoreQuizSession();
   void progressStore.sync();
   Promise.resolve(listenToDevice({
@@ -1059,7 +1140,7 @@ function init() {
       else if (state.activeTab !== "home") switchTab("home");
       else return false;
     }
-  })).catch(error => showToast(error.message));
+  })).catch(showError);
 }
 
 init();

@@ -2,18 +2,54 @@ import { dueQuestions, localDay } from "./learning-progress.js";
 import { questionState } from "./quiz-model.js";
 
 export const GLOSSARY = {
-  Bundestag: "Das von den Bürgerinnen und Bürgern gewählte Parlament des Bundes. Es beschließt Bundesgesetze und kontrolliert die Bundesregierung.",
-  Bundesrat: "Die Vertretung der Landesregierungen auf Bundesebene. Er wirkt an der Gesetzgebung des Bundes mit.",
-  Bundesversammlung: "Das Gremium, das die Bundespräsidentin oder den Bundespräsidenten wählt. Es besteht aus den Mitgliedern des Bundestages und gleich vielen von den Landesparlamenten gewählten Personen.",
-  Grundgesetz: "Die Verfassung Deutschlands. Sie legt Grundrechte und die Organisation des Staates fest.",
-  Rechtsstaat: "Ein Staat, in dem Behörden und andere staatliche Organe an Recht und Gesetz gebunden sind. Unabhängige Gerichte können staatliche Entscheidungen prüfen.",
-  Koalition: "Ein Bündnis von Parteien, die gemeinsam regieren wollen.",
-  Opposition: "Die Parteien und Abgeordneten, die die Regierung nicht tragen. Sie kontrollieren sie und schlagen politische Alternativen vor.",
-  Wahlrecht: "Das aktive Wahlrecht ist das Recht zu wählen. Das passive Wahlrecht ist das Recht, selbst gewählt zu werden.",
-  Gewaltenteilung: "Gesetzgebung, vollziehende Gewalt und Rechtsprechung haben unterschiedliche Aufgaben und begrenzen einander.",
-  Landtag: "Das gewählte Parlament eines Bundeslandes. In Berlin heißt es Abgeordnetenhaus, in Hamburg und Bremen Bürgerschaft.",
-  Abgeordnete: "Gewählte Mitglieder eines Parlaments. Sie arbeiten unter anderem an Gesetzen und vertreten die Bevölkerung.",
-  Föderalismus: "Bund und Länder teilen sich staatliche Aufgaben. Die Länder entscheiden zum Beispiel über viele Fragen der Bildung."
+  Bundestag: {
+    de: "Das von den Bürgerinnen und Bürgern gewählte Parlament des Bundes. Es beschließt Bundesgesetze und kontrolliert die Bundesregierung.",
+    en: "Germany’s elected federal parliament. It passes federal laws and scrutinises the federal government."
+  },
+  Bundesrat: {
+    de: "Die Vertretung der Landesregierungen auf Bundesebene. Er wirkt an der Gesetzgebung des Bundes mit.",
+    en: "The body that represents the state governments at federal level. It takes part in making federal laws."
+  },
+  Bundesversammlung: {
+    de: "Das Gremium, das die Bundespräsidentin oder den Bundespräsidenten wählt. Es besteht aus den Mitgliedern des Bundestages und gleich vielen von den Landesparlamenten gewählten Personen.",
+    en: "The Federal Convention elects the Federal President. It consists of the members of the Bundestag and an equal number of delegates chosen by state parliaments."
+  },
+  Grundgesetz: {
+    de: "Die Verfassung Deutschlands. Sie legt Grundrechte und die Organisation des Staates fest.",
+    en: "Germany’s Basic Law is its constitution. It sets out fundamental rights and the structure of the state."
+  },
+  Rechtsstaat: {
+    de: "Ein Staat, in dem Behörden und andere staatliche Organe an Recht und Gesetz gebunden sind. Unabhängige Gerichte können staatliche Entscheidungen prüfen.",
+    en: "A state governed by the rule of law. Public authorities are bound by law, and independent courts can review their decisions."
+  },
+  Koalition: {
+    de: "Ein Bündnis von Parteien, die gemeinsam regieren wollen.",
+    en: "A coalition is an alliance of political parties that intend to govern together."
+  },
+  Opposition: {
+    de: "Die Parteien und Abgeordneten, die die Regierung nicht tragen. Sie kontrollieren sie und schlagen politische Alternativen vor.",
+    en: "Parties and elected representatives outside the governing coalition. They scrutinise the government and propose alternative policies."
+  },
+  Wahlrecht: {
+    de: "Das aktive Wahlrecht ist das Recht zu wählen. Das passive Wahlrecht ist das Recht, selbst gewählt zu werden.",
+    en: "Electoral rights include the right to vote and the right to stand for election."
+  },
+  Gewaltenteilung: {
+    de: "Gesetzgebung, vollziehende Gewalt und Rechtsprechung haben unterschiedliche Aufgaben und begrenzen einander.",
+    en: "Separation of powers gives the legislature, executive and courts different responsibilities so they can check one another."
+  },
+  Landtag: {
+    de: "Das gewählte Parlament eines Bundeslandes. In Berlin heißt es Abgeordnetenhaus, in Hamburg und Bremen Bürgerschaft.",
+    en: "The elected parliament of a federal state. In Berlin it is called the Abgeordnetenhaus, and in Hamburg and Bremen it is called the Bürgerschaft."
+  },
+  Abgeordnete: {
+    de: "Gewählte Mitglieder eines Parlaments. Sie arbeiten unter anderem an Gesetzen und vertreten die Bevölkerung.",
+    en: "Elected members of a parliament. They help make laws and represent the public."
+  },
+  Föderalismus: {
+    de: "Bund und Länder teilen sich staatliche Aufgaben. Die Länder entscheiden zum Beispiel über viele Fragen der Bildung.",
+    en: "Federalism divides government responsibilities between the federal government and the states. The states are responsible for many aspects of education."
+  }
 };
 
 function normalize(text) {

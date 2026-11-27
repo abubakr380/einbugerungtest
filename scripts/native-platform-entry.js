@@ -16,11 +16,11 @@ export const credentials = {
   remove: () => SecureStorage.remove(key, false)
 };
 
-export async function shareBackup(name, text) {
+export async function shareBackup(name, text, title) {
   const folder = `eintest-backup-${crypto.randomUUID()}`;
   const { uri } = await Filesystem.writeFile({ path: `${folder}/${name}`, data: text,
     directory: Directory.Cache, encoding: Encoding.UTF8, recursive: true });
-  try { await Share.share({ title: "EinTest-Sicherung", files: [uri] }); }
+  try { await Share.share({ title, files: [uri] }); }
   finally {
     // Sharing targets can read the URI after the sheet closes.
     setTimeout(() => { void Filesystem.rmdir({ path: folder, directory: Directory.Cache, recursive: true }).catch(() => {}); }, 60_000);
@@ -49,16 +49,18 @@ export async function listen({ resume, today, back }) {
   }
 }
 
-export async function scheduleReminder(time) {
+export async function scheduleReminder(time, { title, body }, requestPermission) {
   if (time) {
     const status = await LocalNotifications.checkPermissions();
-    if (status.display !== "granted" && (await LocalNotifications.requestPermissions()).display !== "granted") return false;
+    if (status.display !== "granted") {
+      if (!requestPermission || (await LocalNotifications.requestPermissions()).display !== "granted") return false;
+    }
   }
   await LocalNotifications.cancel({ notifications: [{ id: reminderId }] });
   if (!time) return true;
   const [hour, minute] = time.split(":").map(Number);
   await LocalNotifications.schedule({ notifications: [{
-    id: reminderId, title: "Heute für den Einbürgerungstest üben", body: "Öffne deinen EinTest-Lernplan.",
+    id: reminderId, title, body,
     schedule: { on: { hour, minute, second: 0 } }
   }] });
   return true;
